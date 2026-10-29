@@ -2,6 +2,10 @@
 
 No se debe reutilizar este código en producción. No realiza autenticación real.
 """
+import math
+
+NOTA_MINIMA = 0
+NOTA_MAXIMA = 100
 
 USUARIOS = {
     "ana": {"id": "ana", "rol": "estudiante", "sede": "Central"},
@@ -52,9 +56,8 @@ def _auditar(estado, accion, usuario, expediente_id, resultado):
 def autenticar(estado, token):
     """Recibe tokens SINTETICOS; no implementa autenticación de producción."""
     sesion = estado["sesiones"].get(token)
-    if sesion is None:
-        return None
-    # TODO SEC-03: investigar el tratamiento de sesiones revocadas o expiradas.
+    if sesion is None or sesion["revocada"] or sesion["expirada"]:
+        return None  # SEC-03: ausente, revocada y expirada se tratan igual (401 genérico).
     return USUARIOS[sesion["usuario"]]
 
 
@@ -62,6 +65,13 @@ ERROR_NO_AUTENTICADO = {"error": "No autenticado"}
 ERROR_NO_EXISTE = {"error": "No existe"}
 ERROR_DENEGADO = {"error": "Operación denegada"}
 ERROR_NOTA_INVALIDA = {"error": "Nota inválida"}
+
+
+def _nota_valida(nota):
+    """SEC-04: número real finito en [0, 100]; excluye bool (subclase de int), NaN, inf, str y None."""
+    if isinstance(nota, bool) or not isinstance(nota, (int, float)):
+        return False
+    return math.isfinite(nota) and NOTA_MINIMA <= nota <= NOTA_MAXIMA
 
 
 def _resolver(estado, token, expediente_id):
@@ -93,17 +103,15 @@ def actualizar_nota(estado, token, expediente_id, nota):
     if not puede_modificar_nota(usuario, expediente):
         _auditar(estado, "actualizacion", usuario, expediente_id, "denegado")
         return 403, dict(ERROR_DENEGADO)
-    if not isinstance(nota, (int, float)):
+    if not _nota_valida(nota):
         return 400, dict(ERROR_NOTA_INVALIDA)
-    # TODO SEC-04: validar rango y valores de frontera (ciclo 2).
     expediente["nota"] = nota
     _auditar(estado, "actualizacion", usuario, expediente_id, "permitido")
     return 200, dict(expediente)
 
 
 def revocar_sesion(estado, token):
-    sesion = estado["sesiones"].get(token)
-    if sesion is None:
-        return 401, {"error": "No autenticado"}
-    sesion["revocada"] = True
+    if autenticar(estado, token) is None:  # SEC-03: revocar una sesión ya inválida también es 401.
+        return 401, dict(ERROR_NO_AUTENTICADO)
+    estado["sesiones"][token]["revocada"] = True
     return 200, {"mensaje": "Sesión revocada"}

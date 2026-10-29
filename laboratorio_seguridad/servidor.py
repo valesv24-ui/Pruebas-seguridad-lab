@@ -25,8 +25,9 @@ class ServidorLaboratorio(BaseHTTPRequestHandler):
         ruta = urlsplit(self.path).path
         if ruta == "/health":
             return self._salida(200, {"estado": "laboratorio"})
-        if ruta.startswith("/expedientes/"):
-            codigo, resultado = leer_expediente(self.estado, self._token(), ruta.split("/")[-1])
+        segmentos = ruta.split("/")  # "/expedientes/101" -> ["", "expedientes", "101"]
+        if len(segmentos) == 3 and segmentos[1] == "expedientes" and segmentos[2]:
+            codigo, resultado = leer_expediente(self.estado, self._token(), segmentos[2])
             return self._salida(codigo, resultado)
         return self._salida(404, {"error": "Ruta inexistente"})
 
@@ -35,9 +36,12 @@ class ServidorLaboratorio(BaseHTTPRequestHandler):
         if ruta == "/sesiones/revocar":
             codigo, resultado = revocar_sesion(self.estado, self._token())
             return self._salida(codigo, resultado)
-        if ruta.startswith("/expedientes/") and ruta.endswith("/nota"):
+        segmentos = ruta.split("/")  # "/expedientes/101/nota" -> ["", "expedientes", "101", "nota"]
+        if len(segmentos) == 4 and segmentos[1] == "expedientes" and segmentos[2] and segmentos[3] == "nota":
             try:
                 cantidad = int(self.headers.get("Content-Length", "0"))
+                if cantidad < 0:
+                    return self._salida(400, {"error": "Content-Length inválido"})
                 if cantidad > 1024:
                     return self._salida(413, {"error": "Solicitud demasiado grande"})
                 datos = json.loads(self.rfile.read(cantidad).decode("utf-8"))
@@ -46,7 +50,7 @@ class ServidorLaboratorio(BaseHTTPRequestHandler):
                 nota = datos.get("nota")
             except (ValueError, UnicodeError):
                 return self._salida(400, {"error": "JSON inválido"})
-            codigo, resultado = actualizar_nota(self.estado, self._token(), ruta.split("/")[2], nota)
+            codigo, resultado = actualizar_nota(self.estado, self._token(), segmentos[2], nota)
             return self._salida(codigo, resultado)
         return self._salida(404, {"error": "Ruta inexistente"})
 
