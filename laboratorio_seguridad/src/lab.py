@@ -27,6 +27,28 @@ def estado_inicial():
     }
 
 
+def puede_leer(usuario, expediente):
+    """SEC-01: dueño (estudiante), docente de la misma sede o administrador."""
+    rol = usuario["rol"]
+    if rol == "estudiante":
+        return expediente["estudiante"] == usuario["id"]
+    if rol == "docente":
+        return expediente["sede"] == usuario["sede"]
+    return rol == "administrador"
+
+
+def puede_modificar_nota(usuario, expediente):
+    """SEC-02: solo un docente de la misma sede del expediente."""
+    return usuario["rol"] == "docente" and expediente["sede"] == usuario["sede"]
+
+
+def _auditar(estado, accion, usuario, expediente_id, resultado):
+    """SEC-06: registra quién hizo qué. NUNCA guarda el token."""
+    estado["auditoria"].append(
+        {"accion": accion, "usuario": usuario["id"], "id": expediente_id, "resultado": resultado}
+    )
+
+
 def autenticar(estado, token):
     """Recibe tokens SINTETICOS; no implementa autenticación de producción."""
     sesion = estado["sesiones"].get(token)
@@ -43,8 +65,10 @@ def leer_expediente(estado, token, expediente_id):
     expediente = estado["expedientes"].get(expediente_id)
     if expediente is None:
         return 404, {"error": "No existe"}
-    # TODO SEC-01: identificar la política de autorización correcta.
-    estado["auditoria"].append({"accion": "lectura", "token": token, "id": expediente_id})
+    if not puede_leer(usuario, expediente):
+        _auditar(estado, "lectura", usuario, expediente_id, "denegado")
+        return 403, {"error": "Operación denegada"}
+    _auditar(estado, "lectura", usuario, expediente_id, "permitido")
     return 200, dict(expediente)
 
 
@@ -55,13 +79,14 @@ def actualizar_nota(estado, token, expediente_id, nota):
     expediente = estado["expedientes"].get(expediente_id)
     if expediente is None:
         return 404, {"error": "No existe"}
-    if usuario["rol"] != "docente":
+    if not puede_modificar_nota(usuario, expediente):
+        _auditar(estado, "actualizacion", usuario, expediente_id, "denegado")
         return 403, {"error": "Operación denegada"}
     if not isinstance(nota, (int, float)):
         return 400, {"error": "Nota inválida"}
-    # TODO SEC-02/SEC-04: inspeccionar la sede y los valores de frontera.
+    # TODO SEC-04: validar rango y valores de frontera (ciclo 2).
     expediente["nota"] = nota
-    estado["auditoria"].append({"accion": "actualizacion", "token": token, "id": expediente_id})
+    _auditar(estado, "actualizacion", usuario, expediente_id, "permitido")
     return 200, dict(expediente)
 
 

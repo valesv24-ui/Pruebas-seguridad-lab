@@ -1,0 +1,22 @@
+test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra (tests.test_unidad.CasosNegativos.test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra) ... ok
+test_TC05_docente_no_lee_expediente_de_otra_sede (tests.test_unidad.CasosNegativos.test_TC05_docente_no_lee_expediente_de_otra_sede) ... ok
+test_TC06_docente_no_modifica_nota_de_otra_sede (tests.test_unidad.CasosNegativos.test_TC06_docente_no_modifica_nota_de_otra_sede) ... ok
+test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas (tests.test_unidad.CasosNegativos.test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas) ... ok
+test_TC01_estudiante_lee_su_propio_expediente (tests.test_unidad.CasosPositivos.test_TC01_estudiante_lee_su_propio_expediente) ... ok
+test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado (tests.test_unidad.CasosPositivos.test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado) ... ok
+test_TC03_administrador_lee_expedientes_de_ambas_sedes (tests.test_unidad.CasosPositivos.test_TC03_administrador_lee_expedientes_de_ambas_sedes) ... ok
+test_API_SEC06_bitacora_sin_tokens_tras_varias_peticiones (tests.test_api.PruebasApi.test_API_SEC06_bitacora_sin_tokens_tras_varias_peticiones) ... [LAB] "GET /expedientes/101 HTTP/1.1" 200 -
+[LAB] "GET /expedientes/202 HTTP/1.1" 403 -
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+ok
+test_API_TC01_lectura_legitima_por_http (tests.test_api.PruebasApi.test_API_TC01_lectura_legitima_por_http) ... [LAB] "GET /expedientes/101 HTTP/1.1" 200 -
+ok
+test_API_TC04_lectura_horizontal_denegada_sin_filtrar (tests.test_api.PruebasApi.test_API_TC04_lectura_horizontal_denegada_sin_filtrar) ... [LAB] "GET /expedientes/202 HTTP/1.1" 403 -
+ok
+test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto (tests.test_api.PruebasApi.test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto) ... [LAB] "POST /expedientes/202/nota HTTP/1.1" 403 -
+ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.013s
+
+OK
