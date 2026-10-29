@@ -49,7 +49,12 @@ def puede_modificar_nota(usuario, expediente):
 def _auditar(estado, accion, usuario, expediente_id, resultado):
     """SEC-06: registra quién hizo qué. NUNCA guarda el token."""
     estado["auditoria"].append(
-        {"accion": accion, "usuario": usuario["id"], "id": expediente_id, "resultado": resultado}
+        {
+            "accion": accion,
+            "usuario": usuario["id"] if usuario else None,  # None: sesión no válida (no se confía en el token)
+            "id": expediente_id,
+            "resultado": resultado,
+        }
     )
 
 
@@ -74,10 +79,11 @@ def _nota_valida(nota):
     return math.isfinite(nota) and NOTA_MINIMA <= nota <= NOTA_MAXIMA
 
 
-def _resolver(estado, token, expediente_id):
+def _resolver(estado, token, expediente_id, accion):
     """Autentica y busca el expediente. Devuelve (usuario, expediente, error_http)."""
     usuario = autenticar(estado, token)
     if usuario is None:
+        _auditar(estado, accion, None, expediente_id, "denegado")
         return None, None, (401, dict(ERROR_NO_AUTENTICADO))
     expediente = estado["expedientes"].get(expediente_id)
     if expediente is None:
@@ -86,7 +92,7 @@ def _resolver(estado, token, expediente_id):
 
 
 def leer_expediente(estado, token, expediente_id):
-    usuario, expediente, error = _resolver(estado, token, expediente_id)
+    usuario, expediente, error = _resolver(estado, token, expediente_id, "lectura")
     if error:
         return error
     if not puede_leer(usuario, expediente):
@@ -97,7 +103,7 @@ def leer_expediente(estado, token, expediente_id):
 
 
 def actualizar_nota(estado, token, expediente_id, nota):
-    usuario, expediente, error = _resolver(estado, token, expediente_id)
+    usuario, expediente, error = _resolver(estado, token, expediente_id, "actualizacion")
     if error:
         return error
     if not puede_modificar_nota(usuario, expediente):
@@ -111,7 +117,10 @@ def actualizar_nota(estado, token, expediente_id, nota):
 
 
 def revocar_sesion(estado, token):
-    if autenticar(estado, token) is None:  # SEC-03: revocar una sesión ya inválida también es 401.
+    usuario = autenticar(estado, token)
+    if usuario is None:  # SEC-03: revocar una sesión ya inválida también es 401.
+        _auditar(estado, "revocacion", None, None, "denegado")
         return 401, dict(ERROR_NO_AUTENTICADO)
     estado["sesiones"][token]["revocada"] = True
+    _auditar(estado, "revocacion", usuario, None, "permitido")
     return 200, {"mensaje": "Sesión revocada"}
