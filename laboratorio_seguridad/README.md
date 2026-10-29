@@ -37,7 +37,7 @@ El código base con los defectos intencionales está en el commit `75b3565`. Par
 
 ```text
 git checkout 75b3565 -- src servidor.py
-python -m unittest discover -s tests -v      # fallan 25 pruebas/subcasos y 1 error
+python -m unittest discover -s tests -v      # fallan 27 comprobaciones y hay 1 error
 git checkout HEAD -- src servidor.py         # volver a la versión corregida
 ```
 
