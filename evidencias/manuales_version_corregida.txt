@@ -1,0 +1,60 @@
+
+=== MP-01 · Salud del servicio ===
+Esperado: 200 {estado: laboratorio}
+$ curl -X GET http://127.0.0.1:8765/health
+{"estado": "laboratorio"}
+HTTP 200
+
+=== MP-02 · Acceso entre sedes (docente Central lee expediente de Pacífico) ===
+Esperado: 403 sin datos
+$ curl -X GET -H 'Authorization: Bearer lab-maria' http://127.0.0.1:8765/expedientes/202
+{"error": "Operación denegada"}
+HTTP 403
+
+=== MP-03 · Cambio de nota entre sedes ===
+Esperado: 403; la nota 202 sigue en 91
+$ curl -X POST -H 'Authorization: Bearer lab-maria' --data '{"nota":10}' http://127.0.0.1:8765/expedientes/202/nota
+{"error": "Operación denegada"}
+HTTP 403
+$ curl -X GET -H 'Authorization: Bearer lab-admin' http://127.0.0.1:8765/expedientes/202
+{"id": "202", "estudiante": "luis", "sede": "Pacifico", "nota": 91}
+HTTP 200
+
+=== MP-04 · Entrada inválida: nota fuera de rango (150) ===
+Esperado: 400; la nota 101 sigue en 82
+$ curl -X POST -H 'Authorization: Bearer lab-maria' --data '{"nota":150}' http://127.0.0.1:8765/expedientes/101/nota
+{"error": "Nota inválida"}
+HTTP 400
+$ curl -X GET -H 'Authorization: Bearer lab-admin' http://127.0.0.1:8765/expedientes/101
+{"id": "101", "estudiante": "ana", "sede": "Central", "nota": 82}
+HTTP 200
+
+=== MP-05 · Entrada inválida: JSON roto ===
+Esperado: 400 JSON inválido
+$ curl -X POST -H 'Authorization: Bearer lab-maria' --data '{roto' http://127.0.0.1:8765/expedientes/101/nota
+{"error": "JSON inválido"}
+HTTP 400
+
+=== MP-06 · Sesión expirada ===
+Esperado: 401 sin datos
+$ curl -X GET -H 'Authorization: Bearer lab-vencida' http://127.0.0.1:8765/expedientes/101
+{"error": "No autenticado"}
+HTTP 401
+
+=== MP-07 · Sesión revocada ===
+Esperado: 200 y luego 401
+$ curl -X POST -H 'Authorization: Bearer lab-ana' http://127.0.0.1:8765/sesiones/revocar
+{"mensaje": "Sesión revocada"}
+HTTP 200
+$ curl -X GET -H 'Authorization: Bearer lab-ana' http://127.0.0.1:8765/expedientes/101
+{"error": "No autenticado"}
+HTTP 401
+
+=== MP-08 · Sin encabezado Authorization / token inventado ===
+Esperado: 401 en ambos
+$ curl -X GET http://127.0.0.1:8765/expedientes/101
+{"error": "No autenticado"}
+HTTP 401
+$ curl -X GET -H 'Authorization: Bearer lab-inventado' http://127.0.0.1:8765/expedientes/101
+{"error": "No autenticado"}
+HTTP 401
