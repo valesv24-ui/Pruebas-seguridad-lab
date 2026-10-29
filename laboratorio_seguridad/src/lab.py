@@ -58,32 +58,43 @@ def autenticar(estado, token):
     return USUARIOS[sesion["usuario"]]
 
 
-def leer_expediente(estado, token, expediente_id):
+ERROR_NO_AUTENTICADO = {"error": "No autenticado"}
+ERROR_NO_EXISTE = {"error": "No existe"}
+ERROR_DENEGADO = {"error": "Operación denegada"}
+ERROR_NOTA_INVALIDA = {"error": "Nota inválida"}
+
+
+def _resolver(estado, token, expediente_id):
+    """Autentica y busca el expediente. Devuelve (usuario, expediente, error_http)."""
     usuario = autenticar(estado, token)
     if usuario is None:
-        return 401, {"error": "No autenticado"}
+        return None, None, (401, dict(ERROR_NO_AUTENTICADO))
     expediente = estado["expedientes"].get(expediente_id)
     if expediente is None:
-        return 404, {"error": "No existe"}
+        return None, None, (404, dict(ERROR_NO_EXISTE))
+    return usuario, expediente, None
+
+
+def leer_expediente(estado, token, expediente_id):
+    usuario, expediente, error = _resolver(estado, token, expediente_id)
+    if error:
+        return error
     if not puede_leer(usuario, expediente):
         _auditar(estado, "lectura", usuario, expediente_id, "denegado")
-        return 403, {"error": "Operación denegada"}
+        return 403, dict(ERROR_DENEGADO)
     _auditar(estado, "lectura", usuario, expediente_id, "permitido")
     return 200, dict(expediente)
 
 
 def actualizar_nota(estado, token, expediente_id, nota):
-    usuario = autenticar(estado, token)
-    if usuario is None:
-        return 401, {"error": "No autenticado"}
-    expediente = estado["expedientes"].get(expediente_id)
-    if expediente is None:
-        return 404, {"error": "No existe"}
+    usuario, expediente, error = _resolver(estado, token, expediente_id)
+    if error:
+        return error
     if not puede_modificar_nota(usuario, expediente):
         _auditar(estado, "actualizacion", usuario, expediente_id, "denegado")
-        return 403, {"error": "Operación denegada"}
+        return 403, dict(ERROR_DENEGADO)
     if not isinstance(nota, (int, float)):
-        return 400, {"error": "Nota inválida"}
+        return 400, dict(ERROR_NOTA_INVALIDA)
     # TODO SEC-04: validar rango y valores de frontera (ciclo 2).
     expediente["nota"] = nota
     _auditar(estado, "actualizacion", usuario, expediente_id, "permitido")
