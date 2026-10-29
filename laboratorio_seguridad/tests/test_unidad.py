@@ -83,6 +83,59 @@ class CasosNegativos(BaseUnidad):
                 self.assert_solo_error(datos)
                 self.assertEqual(82, self.nota_guardada("101"))
 
+    # --- Ciclo 2: sesiones (SEC-03) -----------------------------------------
+    def test_TC08_sesion_revocada_no_permite_leer(self):
+        codigo, _ = revocar_sesion(self.estado, "lab-ana")
+        self.assertEqual(200, codigo)
+        codigo, datos = leer_expediente(self.estado, "lab-ana", "101")
+        self.assertEqual(401, codigo)
+        self.assert_solo_error(datos)
+        # Revocar una sesión que ya no es válida también responde 401.
+        codigo, datos = revocar_sesion(self.estado, "lab-ana")
+        self.assertEqual(401, codigo)
+        self.assert_solo_error(datos)
+
+    def test_TC09_sesion_expirada_no_lee_ni_modifica(self):
+        codigo, datos = leer_expediente(self.estado, "lab-vencida", "101")
+        self.assertEqual(401, codigo)
+        self.assert_solo_error(datos)
+        codigo, datos = actualizar_nota(self.estado, "lab-vencida", "101", 50)
+        self.assertEqual(401, codigo)
+        self.assert_solo_error(datos)
+        self.assertEqual(82, self.nota_guardada("101"))
+
+
+class CasosFrontera(BaseUnidad):
+    """SEC-04: la nota debe ser un número real finito en [0, 100]."""
+
+    def intentar(self, valor):
+        return actualizar_nota(self.estado, "lab-maria", "101", valor)
+
+    def test_TC10_limites_validos_0_y_100_se_aceptan(self):
+        for valor in (0, 100, 99.99):
+            with self.subTest(valor=valor):
+                codigo, _ = self.intentar(valor)
+                self.assertEqual(200, codigo)
+                self.assertEqual(valor, self.nota_guardada("101"))
+
+    def test_TC11_valores_justo_fuera_del_rango_se_rechazan(self):
+        for valor in (-1, 101, -0.01, 100.01):
+            with self.subTest(valor=valor):
+                self.estado = estado_inicial()
+                codigo, datos = self.intentar(valor)
+                self.assertEqual(400, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(82, self.nota_guardada("101"))
+
+    def test_TC12_valores_especiales_de_tipo_se_rechazan(self):
+        for valor in (True, False, float("nan"), float("inf"), "85", None):
+            with self.subTest(valor=repr(valor)):
+                self.estado = estado_inicial()
+                codigo, datos = self.intentar(valor)
+                self.assertEqual(400, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(82, self.nota_guardada("101"))
+
 
 if __name__ == "__main__":
     unittest.main()

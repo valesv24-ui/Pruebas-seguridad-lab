@@ -33,6 +33,10 @@ class PruebasApi(unittest.TestCase):
     def estado(self):
         return ServidorLaboratorio.estado
 
+    def reiniciar_estado(self):
+        """Restablece los datos sintéticos entre subcasos (el servidor lee el estado en cada petición)."""
+        ServidorLaboratorio.estado = estado_inicial()
+
     def nota_guardada(self, expediente_id):
         return self.estado["expedientes"][expediente_id]["nota"]
 
@@ -91,6 +95,97 @@ class PruebasApi(unittest.TestCase):
         self.peticion("POST", "/expedientes/101/nota", token="lab-maria", cuerpo='{"nota":85}')  # permitida
         self.assertEqual(3, len(self.estado["auditoria"]))
         self.assertNotIn("lab-", str(self.estado["auditoria"]))
+
+    # --- Ciclo 2: sesiones (SEC-03), validación (SEC-04) y robustez (SEC-07) --
+    def test_API_TC08_revocar_por_endpoint_invalida_la_sesion(self):
+        codigo, _, _ = self.peticion("POST", "/sesiones/revocar", token="lab-ana")
+        self.assertEqual(200, codigo)
+        codigo, _, datos = self.peticion("GET", "/expedientes/101", token="lab-ana")
+        self.assertEqual(401, codigo)
+        self.assert_solo_error(datos)
+        codigo, _, _ = self.peticion("POST", "/sesiones/revocar", token="lab-ana")
+        self.assertEqual(401, codigo)
+
+    def test_API_SEC03_peticion_sin_token_o_con_esquema_incorrecto(self):
+        casos = {
+            "sin encabezado": {},
+            "esquema Basic": {"autorizacion": "Basic bGFiLWFuYTp4"},
+            "token inventado": {"token": "lab-inventado"},
+        }
+        for nombre, argumentos in casos.items():
+            with self.subTest(caso=nombre):
+                codigo, _, datos = self.peticion("GET", "/expedientes/101", **argumentos)
+                self.assertEqual(401, codigo)
+                self.assert_solo_error(datos)
+
+    def test_API_TC11_nota_fuera_de_rango_por_http(self):
+        codigo, _, datos = self.peticion(
+            "POST", "/expedientes/101/nota", token="lab-maria", cuerpo='{"nota":101}')
+        self.assertEqual(400, codigo)
+        self.assert_solo_error(datos)
+        self.assertEqual(82, self.nota_guardada("101"))
+
+    def test_API_TC12_valores_especiales_en_json(self):
+        # NaN e Infinity no son JSON estándar, pero json.loads de Python los acepta.
+        for cuerpo in ('{"nota": true}', '{"nota": NaN}', '{"nota": Infinity}', '{"nota": "85"}', '{"nota": null}', '{}'):
+            with self.subTest(cuerpo=cuerpo):
+                self.reiniciar_estado()
+                codigo, _, datos = self.peticion(
+                    "POST", "/expedientes/101/nota", token="lab-maria", cuerpo=cuerpo)
+                self.assertEqual(400, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(82, self.nota_guardada("101"))
+
+    def test_API_SEC07_cuerpo_malformado_o_cabecera_invalida(self):
+        casos = [
+            ("JSON roto", {"cuerpo": "{"}),
+            ("lista JSON", {"cuerpo": "[1, 2]"}),
+            ("Content-Length negativo", {"content_length": -1}),
+            ("Content-Length no numérico", {"content_length": "abc"}),
+        ]
+        for nombre, argumentos in casos:
+            with self.subTest(caso=nombre):
+                self.reiniciar_estado()
+                codigo, _, datos = self.peticion(
+                    "POST", "/expedientes/101/nota", token="lab-maria", **argumentos)
+                self.assertEqual(400, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(82, self.nota_guardada("101"))
+
+    def test_API_SEC07_cuerpo_demasiado_grande(self):
+        # Solo se declara el tamaño: el servidor debe rechazar sin leer el cuerpo.
+        for tamano in (1025, 5000):
+            with self.subTest(content_length=tamano):
+                self.reiniciar_estado()
+                codigo, _, datos = self.peticion(
+                    "POST", "/expedientes/101/nota", token="lab-maria", content_length=tamano)
+                self.assertEqual(413, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(82, self.nota_guardada("101"))
+
+    def test_API_SEC07_cuerpo_en_el_limite_de_1024_bytes_se_acepta(self):
+        base = '{"nota": 85, "relleno": "%s"}'
+        cuerpo = base % ("x" * (1024 - len(base % "")))
+        self.assertEqual(1024, len(cuerpo.encode("utf-8")))
+        codigo, _, _ = self.peticion("POST", "/expedientes/101/nota", token="lab-maria", cuerpo=cuerpo)
+        self.assertEqual(200, codigo)
+        self.assertEqual(85, self.nota_guardada("101"))
+
+    def test_API_SEC07_rutas_ambiguas_no_se_resuelven(self):
+        casos = [
+            ("GET", "/expedientes/101/extra", None),
+            ("GET", "/expedientes/101/nota", None),
+            ("POST", "/expedientes/101/x/nota", '{"nota": 5}'),
+            ("POST", "/expedientes/101/nota/extra", '{"nota": 5}'),
+            ("POST", "/expedientes//nota", '{"nota": 5}'),
+        ]
+        for metodo, ruta, cuerpo in casos:
+            with self.subTest(ruta=f"{metodo} {ruta}"):
+                self.reiniciar_estado()
+                codigo, _, datos = self.peticion(metodo, ruta, token="lab-maria", cuerpo=cuerpo)
+                self.assertEqual(404, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(82, self.nota_guardada("101"))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,293 @@
+test_TC10_limites_validos_0_y_100_se_aceptan (tests.test_unidad.CasosFrontera.test_TC10_limites_validos_0_y_100_se_aceptan) ... ok
+test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) ... 
+  test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=-1) ... FAIL
+  test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=101) ... FAIL
+  test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=-0.01) ... FAIL
+  test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=100.01) ... FAIL
+test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) ... 
+  test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='True') ... FAIL
+  test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='False') ... FAIL
+  test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='nan') ... FAIL
+  test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='inf') ... FAIL
+test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra (tests.test_unidad.CasosNegativos.test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra) ... ok
+test_TC05_docente_no_lee_expediente_de_otra_sede (tests.test_unidad.CasosNegativos.test_TC05_docente_no_lee_expediente_de_otra_sede) ... ok
+test_TC06_docente_no_modifica_nota_de_otra_sede (tests.test_unidad.CasosNegativos.test_TC06_docente_no_modifica_nota_de_otra_sede) ... ok
+test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas (tests.test_unidad.CasosNegativos.test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas) ... ok
+test_TC08_sesion_revocada_no_permite_leer (tests.test_unidad.CasosNegativos.test_TC08_sesion_revocada_no_permite_leer) ... FAIL
+test_TC09_sesion_expirada_no_lee_ni_modifica (tests.test_unidad.CasosNegativos.test_TC09_sesion_expirada_no_lee_ni_modifica) ... FAIL
+test_TC01_estudiante_lee_su_propio_expediente (tests.test_unidad.CasosPositivos.test_TC01_estudiante_lee_su_propio_expediente) ... ok
+test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado (tests.test_unidad.CasosPositivos.test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado) ... ok
+test_TC03_administrador_lee_expedientes_de_ambas_sedes (tests.test_unidad.CasosPositivos.test_TC03_administrador_lee_expedientes_de_ambas_sedes) ... ok
+test_API_SEC03_peticion_sin_token_o_con_esquema_incorrecto (tests.test_api.PruebasApi.test_API_SEC03_peticion_sin_token_o_con_esquema_incorrecto) ... [LAB] "GET /expedientes/101 HTTP/1.1" 401 -
+[LAB] "GET /expedientes/101 HTTP/1.1" 401 -
+[LAB] "GET /expedientes/101 HTTP/1.1" 401 -
+ok
+test_API_SEC06_bitacora_sin_tokens_tras_varias_peticiones (tests.test_api.PruebasApi.test_API_SEC06_bitacora_sin_tokens_tras_varias_peticiones) ... [LAB] "GET /expedientes/101 HTTP/1.1" 200 -
+[LAB] "GET /expedientes/202 HTTP/1.1" 403 -
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+ok
+test_API_SEC07_cuerpo_demasiado_grande (tests.test_api.PruebasApi.test_API_SEC07_cuerpo_demasiado_grande) ... [LAB] "POST /expedientes/101/nota HTTP/1.1" 413 -
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 413 -
+ok
+test_API_SEC07_cuerpo_en_el_limite_de_1024_bytes_se_acepta (tests.test_api.PruebasApi.test_API_SEC07_cuerpo_en_el_limite_de_1024_bytes_se_acepta) ... [LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+ok
+test_API_SEC07_cuerpo_malformado_o_cabecera_invalida (tests.test_api.PruebasApi.test_API_SEC07_cuerpo_malformado_o_cabecera_invalida) ... [LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+
+  [LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+test_API_SEC07_cuerpo_malformado_o_cabecera_invalida (tests.test_api.PruebasApi.test_API_SEC07_cuerpo_malformado_o_cabecera_invalida) (caso='Content-Length negativo') ... FAIL
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 43014)
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/servidor.py", line 43, in do_POST
+    datos = json.loads(self.rfile.read(cantidad).decode("utf-8"))
+  File "/usr/local/lib/python3.13/json/__init__.py", line 352, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/socketserver.py", line 697, in process_request_thread
+    self.finish_request(request, client_address)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 362, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 766, in __init__
+    self.handle()
+    ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 451, in handle
+    self.handle_one_request()
+    ~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/server.py", line 439, in handle_one_request
+    method()
+    ~~~~~~^^
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/servidor.py", line 48, in do_POST
+    return self._salida(400, {"error": "JSON inválido"})
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/servidor.py", line 22, in _salida
+    self.wfile.write(cuerpo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/socketserver.py", line 845, in write
+    self._sock.sendall(b)
+    ~~~~~~~~~~~~~~~~~~^^^
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+test_API_SEC07_rutas_ambiguas_no_se_resuelven (tests.test_api.PruebasApi.test_API_SEC07_rutas_ambiguas_no_se_resuelven) ... [LAB] "GET /expedientes/101/extra HTTP/1.1" 404 -
+[LAB] "GET /expedientes/101/nota HTTP/1.1" 404 -
+[LAB] "POST /expedientes/101/x/nota HTTP/1.1" 200 -
+
+  test_API_SEC07_rutas_ambiguas_no_se_resuelven (tests.test_api.PruebasApi.test_API_SEC07_rutas_ambiguas_no_se_resuelven) (ruta='POST /expedientes/101/x/nota') ... FAIL
+[LAB] "POST /expedientes/101/nota/extra HTTP/1.1" 404 -
+[LAB] "POST /expedientes//nota HTTP/1.1" 404 -
+test_API_TC01_lectura_legitima_por_http (tests.test_api.PruebasApi.test_API_TC01_lectura_legitima_por_http) ... [LAB] "GET /expedientes/101 HTTP/1.1" 200 -
+ok
+test_API_TC04_lectura_horizontal_denegada_sin_filtrar (tests.test_api.PruebasApi.test_API_TC04_lectura_horizontal_denegada_sin_filtrar) ... [LAB] "GET /expedientes/202 HTTP/1.1" 403 -
+ok
+test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto (tests.test_api.PruebasApi.test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto) ... [LAB] "POST /expedientes/202/nota HTTP/1.1" 403 -
+ok
+test_API_TC08_revocar_por_endpoint_invalida_la_sesion (tests.test_api.PruebasApi.test_API_TC08_revocar_por_endpoint_invalida_la_sesion) ... [LAB] "POST /sesiones/revocar HTTP/1.1" 200 -
+[LAB] "GET /expedientes/101 HTTP/1.1" 200 -
+FAIL
+test_API_TC11_nota_fuera_de_rango_por_http (tests.test_api.PruebasApi.test_API_TC11_nota_fuera_de_rango_por_http) ... [LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+FAIL
+test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) ... [LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+
+  test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) (cuerpo='{"nota": true}') ... FAIL
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+  test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) (cuerpo='{"nota": NaN}') ... FAIL
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 200 -
+  test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) (cuerpo='{"nota": Infinity}') ... FAIL
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+[LAB] "POST /expedientes/101/nota HTTP/1.1" 400 -
+
+======================================================================
+FAIL: test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 126, in test_TC11_valores_justo_fuera_del_rango_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=101)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 126, in test_TC11_valores_justo_fuera_del_rango_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=-0.01)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 126, in test_TC11_valores_justo_fuera_del_rango_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) (valor=100.01)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 126, in test_TC11_valores_justo_fuera_del_rango_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='True')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 135, in test_TC12_valores_especiales_de_tipo_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='False')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 135, in test_TC12_valores_especiales_de_tipo_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='nan')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 135, in test_TC12_valores_especiales_de_tipo_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) (valor='inf')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 135, in test_TC12_valores_especiales_de_tipo_se_rechazan
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_TC08_sesion_revocada_no_permite_leer (tests.test_unidad.CasosNegativos.test_TC08_sesion_revocada_no_permite_leer)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 91, in test_TC08_sesion_revocada_no_permite_leer
+    self.assertEqual(401, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 401 != 200
+
+======================================================================
+FAIL: test_TC09_sesion_expirada_no_lee_ni_modifica (tests.test_unidad.CasosNegativos.test_TC09_sesion_expirada_no_lee_ni_modifica)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 100, in test_TC09_sesion_expirada_no_lee_ni_modifica
+    self.assertEqual(401, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 401 != 200
+
+======================================================================
+FAIL: test_API_SEC07_cuerpo_malformado_o_cabecera_invalida (tests.test_api.PruebasApi.test_API_SEC07_cuerpo_malformado_o_cabecera_invalida) (caso='Content-Length negativo')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 58, in peticion
+    respuesta = conexion.getresponse()
+  File "/usr/local/lib/python3.13/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 304, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 723, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 149, in test_API_SEC07_cuerpo_malformado_o_cabecera_invalida
+    codigo, _, datos = self.peticion(
+                       ~~~~~~~~~~~~~^
+        "POST", "/expedientes/101/nota", token="lab-maria", **argumentos)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 62, in peticion
+    self.fail(f"{metodo} {ruta}: el servidor no respondió en {TIEMPO_MAXIMO} s (posible bloqueo)")
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: POST /expedientes/101/nota: el servidor no respondió en 3 s (posible bloqueo)
+
+======================================================================
+FAIL: test_API_SEC07_rutas_ambiguas_no_se_resuelven (tests.test_api.PruebasApi.test_API_SEC07_rutas_ambiguas_no_se_resuelven) (ruta='POST /expedientes/101/x/nota')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 186, in test_API_SEC07_rutas_ambiguas_no_se_resuelven
+    self.assertEqual(404, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 404 != 200
+
+======================================================================
+FAIL: test_API_TC08_revocar_por_endpoint_invalida_la_sesion (tests.test_api.PruebasApi.test_API_TC08_revocar_por_endpoint_invalida_la_sesion)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 104, in test_API_TC08_revocar_por_endpoint_invalida_la_sesion
+    self.assertEqual(401, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 401 != 200
+
+======================================================================
+FAIL: test_API_TC11_nota_fuera_de_rango_por_http (tests.test_api.PruebasApi.test_API_TC11_nota_fuera_de_rango_por_http)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 124, in test_API_TC11_nota_fuera_de_rango_por_http
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) (cuerpo='{"nota": true}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 135, in test_API_TC12_valores_especiales_en_json
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) (cuerpo='{"nota": NaN}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 135, in test_API_TC12_valores_especiales_en_json
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+======================================================================
+FAIL: test_API_TC12_valores_especiales_en_json (tests.test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) (cuerpo='{"nota": Infinity}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_api.py", line 135, in test_API_TC12_valores_especiales_en_json
+    self.assertEqual(400, codigo)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+AssertionError: 400 != 200
+
+----------------------------------------------------------------------
+Ran 24 tests in 9.065s
+
+FAILED (failures=17)
