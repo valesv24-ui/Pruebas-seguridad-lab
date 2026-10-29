@@ -1,0 +1,37 @@
+test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token (tests.test_unidad.CasosAuditoriaComplementarios.test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token) ... ERROR
+test_SEC06_revocacion_queda_auditada (tests.test_unidad.CasosAuditoriaComplementarios.test_SEC06_revocacion_queda_auditada) ... ERROR
+test_TC10_limites_validos_0_y_100_se_aceptan (tests.test_unidad.CasosFrontera.test_TC10_limites_validos_0_y_100_se_aceptan) ... ok
+test_TC11_valores_justo_fuera_del_rango_se_rechazan (tests.test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) ... ok
+test_TC12_valores_especiales_de_tipo_se_rechazan (tests.test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) ... ok
+test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra (tests.test_unidad.CasosNegativos.test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra) ... ok
+test_TC05_docente_no_lee_expediente_de_otra_sede (tests.test_unidad.CasosNegativos.test_TC05_docente_no_lee_expediente_de_otra_sede) ... ok
+test_TC06_docente_no_modifica_nota_de_otra_sede (tests.test_unidad.CasosNegativos.test_TC06_docente_no_modifica_nota_de_otra_sede) ... ok
+test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas (tests.test_unidad.CasosNegativos.test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas) ... ok
+test_TC08_sesion_revocada_no_permite_leer (tests.test_unidad.CasosNegativos.test_TC08_sesion_revocada_no_permite_leer) ... ok
+test_TC09_sesion_expirada_no_lee_ni_modifica (tests.test_unidad.CasosNegativos.test_TC09_sesion_expirada_no_lee_ni_modifica) ... ok
+test_TC01_estudiante_lee_su_propio_expediente (tests.test_unidad.CasosPositivos.test_TC01_estudiante_lee_su_propio_expediente) ... ok
+test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado (tests.test_unidad.CasosPositivos.test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado) ... ok
+test_TC03_administrador_lee_expedientes_de_ambas_sedes (tests.test_unidad.CasosPositivos.test_TC03_administrador_lee_expedientes_de_ambas_sedes) ... ok
+
+======================================================================
+ERROR: test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token (tests.test_unidad.CasosAuditoriaComplementarios.test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 155, in test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token
+    self.estado["auditoria"][-1],
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: list index out of range
+
+======================================================================
+ERROR: test_SEC06_revocacion_queda_auditada (tests.test_unidad.CasosAuditoriaComplementarios.test_SEC06_revocacion_queda_auditada)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-0/-home-claude/98213910-f40f-5f90-898a-7593b9207d2f/scratchpad/zip/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 147, in test_SEC06_revocacion_queda_auditada
+    self.estado["auditoria"][-1],
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.002s
+
+FAILED (errors=2)

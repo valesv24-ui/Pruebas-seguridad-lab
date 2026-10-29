@@ -137,5 +137,35 @@ class CasosFrontera(BaseUnidad):
                 self.assertEqual(82, self.nota_guardada("101"))
 
 
+class CasosAuditoriaComplementarios(BaseUnidad):
+    """Surgidos de la revisión estática (Fase C): SEC-06 exige registrar TAMBIÉN los intentos denegados."""
+
+    def test_SEC06_revocacion_queda_auditada(self):
+        revocar_sesion(self.estado, "lab-ana")
+        self.assertEqual(
+            {"accion": "revocacion", "usuario": "ana", "id": None, "resultado": "permitido"},
+            self.estado["auditoria"][-1],
+        )
+        self.assert_bitacora_sin_tokens()
+
+    def test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token(self):
+        leer_expediente(self.estado, "lab-vencida", "101")
+        self.assertEqual(
+            {"accion": "lectura", "usuario": None, "id": "101", "resultado": "denegado"},
+            self.estado["auditoria"][-1],
+        )
+        actualizar_nota(self.estado, "lab-inventado", "101", 50)
+        self.assertEqual(
+            {"accion": "actualizacion", "usuario": None, "id": "101", "resultado": "denegado"},
+            self.estado["auditoria"][-1],
+        )
+        revocar_sesion(self.estado, "lab-ana-falso")
+        self.assertEqual(
+            {"accion": "revocacion", "usuario": None, "id": None, "resultado": "denegado"},
+            self.estado["auditoria"][-1],
+        )
+        self.assert_bitacora_sin_tokens()
+
+
 if __name__ == "__main__":
     unittest.main()
