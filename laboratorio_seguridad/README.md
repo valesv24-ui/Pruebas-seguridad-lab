@@ -1,30 +1,61 @@
 # Laboratorio local: seguridad de expedientes académicos
 
-**Material didáctico, NO apto para producción.** Solo ejecutar en una máquina propia, en `127.0.0.1`, con datos y credenciales completamente ficticias. No publicar en Internet ni conectar a datos reales.
+**Material didáctico, NO apto para producción.** Solo ejecutar en una máquina propia, en `127.0.0.1`, con datos y credenciales completamente ficticias. No publicar en Internet ni conectar a datos reales. Los tokens (`lab-ana`, etc.) no son credenciales reales: **no copiar esta estrategia de autenticación a un sistema real**.
 
 ## Requisitos
 
-- Python 3.10 o superior.
-- Biblioteca estándar de Python: **no hay que instalar paquetes**.
-- Opcional: un editor y Postman o PowerShell para peticiones HTTP.
+- Python 3.10 o superior (se probó con Python 3.13).
+- Solo biblioteca estándar: **no hay que instalar paquetes** ni crear un entorno virtual.
+- `curl` (en Windows: `curl.exe`) solo para las pruebas manuales.
 
-## Primeros pasos (desde la carpeta del proyecto)
+## Instalación
 
-1. Ejecutar pruebas: `python -m unittest discover -s tests -v`
-2. Observar que algunas pruebas **fallan intencionalmente**: es el estado rojo inicial (NO significa que falte instalar algo).
-3. Ejecutar servidor local, en otra terminal: `python servidor.py`
-4. Probar endpoint de salud: `curl.exe http://127.0.0.1:8765/health`
-5. Detener con CTRL+C.
+```text
+git clone https://github.com/valesv24-ui/Pruebas-seguridad-lab.git
+cd Pruebas-seguridad-lab/laboratorio_seguridad
+python --version
+```
 
-## Ejemplos de peticiones en Windows PowerShell
+(O descomprimir el ZIP y entrar a la carpeta `laboratorio_seguridad`.) **Todos los comandos siguientes se ejecutan desde `laboratorio_seguridad/`.** En Linux/macOS usar `python3` en lugar de `python`.
 
-- Consulta legítima: `curl.exe -H "Authorization: Bearer lab-ana" http://127.0.0.1:8765/expedientes/101`
-- Consulta entre sedes (debería denegarse tras corrección): `curl.exe -H "Authorization: Bearer lab-ana" http://127.0.0.1:8765/expedientes/202`
-- Cambio legítimo: `Invoke-RestMethod -Uri "http://127.0.0.1:8765/expedientes/101/nota" -Method Post -Headers @{ Authorization = "Bearer lab-maria" } -ContentType "application/json" -Body '{"nota":85}'`
-- Revocar sesión: `curl.exe -X POST -H "Authorization: Bearer lab-ana" http://127.0.0.1:8765/sesiones/revocar`
+## Ejecutar las pruebas automatizadas
 
-Para reiniciar todos los datos y sesiones HTTP, detener y volver a ejecutar `servidor.py`.
-Las pruebas `unittest` reinician el estado automáticamente antes de cada caso.
+| Qué | Comando |
+| --- | --- |
+| Toda la suite (30 pruebas) | `python -m unittest discover -s tests -v` |
+| Solo unidad (lógica de negocio) | `python -m unittest tests.test_unidad -v` |
+| Solo integración (servidor HTTP real, puerto efímero) | `python -m unittest tests.test_api -v` |
+| Una prueba concreta | `python -m unittest tests.test_unidad.CasosNegativos.test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra -v` |
+
+Resultado esperado en la versión corregida: `Ran 30 tests ... OK` (unos 6 segundos). Cada prueba reinicia los datos sintéticos, y las de integración levantan su propio servidor en un puerto libre, por lo que **no hace falta tener `servidor.py` corriendo** y no choca con el puerto 8765.
+
+Los nombres de las pruebas llevan el identificador del caso (`TC-01` a `TC-12`) de `casos_prueba.csv` y de `matriz_trazabilidad.csv`.
+
+### Reproducir el estado rojo (código original del profesor)
+
+El código base con los defectos intencionales está en el commit `75b3565`. Para ver cómo fallan las pruebas nuevas contra él:
+
+```text
+git checkout 75b3565 -- src servidor.py
+python -m unittest discover -s tests -v      # fallan 25 pruebas/subcasos y 1 error
+git checkout HEAD -- src servidor.py         # volver a la versión corregida
+```
+
+## Servidor local y pruebas manuales
+
+1. En una terminal: `python servidor.py` (escucha en `http://127.0.0.1:8765`; CTRL+C para detener).
+2. En otra terminal:
+   - Salud: `curl.exe http://127.0.0.1:8765/health`
+   - Consulta legítima: `curl.exe -H "Authorization: Bearer lab-ana" http://127.0.0.1:8765/expedientes/101`
+   - Acceso entre sedes (debe dar 403): `curl.exe -H "Authorization: Bearer lab-maria" http://127.0.0.1:8765/expedientes/202`
+   - Nota inválida (debe dar 400): `curl.exe -X POST -H "Authorization: Bearer lab-maria" --data "{\"nota\":150}" http://127.0.0.1:8765/expedientes/101/nota`
+   - Cambio legítimo en PowerShell: `Invoke-RestMethod -Uri "http://127.0.0.1:8765/expedientes/101/nota" -Method Post -Headers @{ Authorization = "Bearer lab-maria" } -ContentType "application/json" -Body '{"nota":85}'`
+   - Revocar sesión: `curl.exe -X POST -H "Authorization: Bearer lab-ana" http://127.0.0.1:8765/sesiones/revocar`
+3. Guion completo MP-01..MP-08 (arranca y detiene el servidor por sí mismo, en bash/Git Bash): `bash ../evidencias/pruebas_manuales.sh .`
+
+### Restablecer los datos sintéticos
+
+Los datos y las sesiones viven solo en memoria. **Para volver al estado inicial basta detener el servidor (CTRL+C) y volver a ejecutar `python servidor.py`.** Las pruebas `unittest` reinician el estado solas antes de cada caso. No hay base de datos ni archivos que limpiar.
 
 ## Actores y reglas esperadas
 
@@ -37,21 +68,20 @@ Las pruebas `unittest` reinician el estado automáticamente antes de cada caso.
 | Admin | `lab-admin` | Global | Leer expedientes; no cambiar notas |
 | Cuenta con sesión expirada | `lab-vencida` | Central | No debe consultar ni modificar |
 
-Los códigos esperados para acceso denegado son `403`, para sesión ausente/revocada/expirada `401`, para datos inválidos `400`, y para operación permitida `200`. Para errores de permiso no incluir notas ni otros datos confidenciales; las decisiones no deben depender exclusivamente del código HTTP. Cualquier cambio rechazado debe conservar intacta la nota original.
+Códigos: acceso denegado `403`; sesión ausente, revocada o expirada `401`; datos inválidos `400`; cuerpo mayor a 1024 bytes `413`; ruta inexistente o ambigua `404`; operación permitida `200`. Las respuestas de error contienen solo la clave `error` y todas llevan `Cache-Control: no-store`. Un cambio rechazado conserva intacta la nota original. La bitácora (`estado["auditoria"]`) registra `{accion, usuario, id, resultado}` de intentos permitidos y denegados, y nunca el token.
 
-## Trabajo estudiantil
+## Estructura del repositorio
 
-- Requisitos y amenazas: mínimo 6 requisitos, 5 amenazas, matriz requisito-riesgo-prueba.
-- Diseñar 12 casos: 3 positivos, 6 negativos y 3 de frontera; mínimo 8 automatizados.
-- Aplicar **dos ciclos TDD rojo-verde-refactor**. Los 2 tests iniciales marcados `test_rojo_...` son ejemplos, **no sustituyen la ampliación** de la suite.
-- Corregir los problemas observados, inspeccionar código y pruebas, realizar pruebas de API y documentar hallazgos.
-- Comprobar sesiones revocadas y expiradas, acceso horizontal y vertical, cambios no autorizados, valores de nota fuera de `[0,100]`, confidencialidad de respuestas y auditoría sin tokens.
-- Presentar un dictamen de liberación o bloqueo con riesgo residual. Evitar afirmaciones de seguridad absoluta.
+- `laboratorio_seguridad/src/lab.py`: lógica de negocio (política de acceso, validación de notas, sesiones, auditoría).
+- `laboratorio_seguridad/servidor.py`: API HTTP local mínima.
+- `laboratorio_seguridad/tests/test_unidad.py`: pruebas de unidad (TC-01 a TC-12 y auditoría complementaria).
+- `laboratorio_seguridad/tests/test_api.py`: pruebas de integración por HTTP.
+- `laboratorio_seguridad/tests/test_laboratorio.py`: suite inicial del profesor (se conserva).
+- `docs/01_fase_A_requisitos_amenazas.md`: Fase A (activos, amenazas, requisitos, criterios, trazabilidad).
+- `docs/02_fase_BC_implementacion_y_ejecucion.md`: Fases B y C (ciclos TDD, ejecución, revisión estática, correcciones).
+- `evidencias/`: salidas de cada ejecución (rojo/verde/refactor, ejecuciones limpias, pruebas manuales).
+- `casos_prueba.csv`, `matriz_trazabilidad.csv`: diseño de casos y trazabilidad.
 
-## Estructura
+## Limitaciones conocidas
 
-- `src/lab.py`: modelo de negocio con **defectos didácticos intencionales**.
-- `servidor.py`: API local mínima para pruebas HTTP.
-- `tests/test_laboratorio.py`: suite inicial con verificaciones positivas y dos casos rojos.
-
-El proyecto no usa contraseñas reales y los tokens no son credenciales reales. Los estudiantes **no deben copiar esta estrategia de autenticación a un sistema real**.
+Autenticación con tokens estáticos y en memoria, sin TLS ni persistencia, y sin sincronización de hilos sobre el estado compartido. Es un laboratorio: ver el riesgo residual en la documentación de la Fase B/C.
