@@ -5,6 +5,9 @@ from urllib.parse import urlsplit
 from src.lab import estado_inicial, leer_expediente, actualizar_nota, revocar_sesion
 
 
+TAMANO_MAXIMO_CUERPO = 1024  # bytes; SEC-07
+
+
 class ServidorLaboratorio(BaseHTTPRequestHandler):
     estado = estado_inicial()
 
@@ -20,6 +23,21 @@ class ServidorLaboratorio(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(cuerpo)))
         self.end_headers()
         self.wfile.write(cuerpo)
+
+    def _leer_nota(self):
+        """Lee y valida el cuerpo JSON. Devuelve (nota, None) o (None, (codigo, error))."""
+        try:
+            cantidad = int(self.headers.get("Content-Length", "0"))
+            if cantidad < 0:
+                return None, (400, {"error": "Content-Length inválido"})
+            if cantidad > TAMANO_MAXIMO_CUERPO:
+                return None, (413, {"error": "Solicitud demasiado grande"})
+            datos = json.loads(self.rfile.read(cantidad).decode("utf-8"))
+        except (ValueError, UnicodeError):
+            return None, (400, {"error": "JSON inválido"})
+        if not isinstance(datos, dict):
+            return None, (400, {"error": "Objeto JSON esperado"})
+        return datos.get("nota"), None
 
     def do_GET(self):
         ruta = urlsplit(self.path).path
@@ -38,18 +56,9 @@ class ServidorLaboratorio(BaseHTTPRequestHandler):
             return self._salida(codigo, resultado)
         segmentos = ruta.split("/")  # "/expedientes/101/nota" -> ["", "expedientes", "101", "nota"]
         if len(segmentos) == 4 and segmentos[1] == "expedientes" and segmentos[2] and segmentos[3] == "nota":
-            try:
-                cantidad = int(self.headers.get("Content-Length", "0"))
-                if cantidad < 0:
-                    return self._salida(400, {"error": "Content-Length inválido"})
-                if cantidad > 1024:
-                    return self._salida(413, {"error": "Solicitud demasiado grande"})
-                datos = json.loads(self.rfile.read(cantidad).decode("utf-8"))
-                if not isinstance(datos, dict):
-                    return self._salida(400, {"error": "Objeto JSON esperado"})
-                nota = datos.get("nota")
-            except (ValueError, UnicodeError):
-                return self._salida(400, {"error": "JSON inválido"})
+            nota, error = self._leer_nota()
+            if error:
+                return self._salida(*error)
             codigo, resultado = actualizar_nota(self.estado, self._token(), segmentos[2], nota)
             return self._salida(codigo, resultado)
         return self._salida(404, {"error": "Ruta inexistente"})
