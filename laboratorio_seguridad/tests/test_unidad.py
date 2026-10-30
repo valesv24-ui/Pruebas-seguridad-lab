@@ -21,8 +21,11 @@ class BaseUnidad(unittest.TestCase):
         """SEC-05: una respuesta de error contiene únicamente la clave 'error'."""
         self.assertEqual({"error"}, set(datos))
 
-    def assert_bitacora_sin_tokens(self):
-        self.assertNotIn("lab-", str(self.estado["auditoria"]))
+    def assert_bitacora_sin_tokens(self, *tokens_usados):
+        """SEC-06: ningún token (de las sesiones o usado en la prueba) aparece en la bitácora."""
+        texto = str(self.estado["auditoria"])
+        for token in (*self.estado["sesiones"], *tokens_usados):
+            self.assertNotIn(token, texto)
 
 
 class CasosPositivos(BaseUnidad):
@@ -32,7 +35,7 @@ class CasosPositivos(BaseUnidad):
         self.assertEqual("ana", datos["estudiante"])
         self.assertEqual(82, datos["nota"])
 
-    def test_TC02_docente_actualiza_nota_en_su_sede_y_queda_auditado(self):
+    def test_TC02_docente_actualiza_nota_de_su_sede_y_audita(self):
         codigo, datos = actualizar_nota(self.estado, "lab-maria", "101", 85)
         self.assertEqual(200, codigo)
         self.assertEqual(85, datos["nota"])
@@ -148,7 +151,7 @@ class CasosAuditoriaComplementarios(BaseUnidad):
         )
         self.assert_bitacora_sin_tokens()
 
-    def test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token(self):
+    def test_SEC06_sesion_invalida_se_audita_sin_token(self):
         leer_expediente(self.estado, "lab-vencida", "101")
         self.assertEqual(
             {"accion": "lectura", "usuario": None, "id": "101", "resultado": "denegado"},
@@ -164,7 +167,7 @@ class CasosAuditoriaComplementarios(BaseUnidad):
             {"accion": "revocacion", "usuario": None, "id": None, "resultado": "denegado"},
             self.estado["auditoria"][-1],
         )
-        self.assert_bitacora_sin_tokens()
+        self.assert_bitacora_sin_tokens("lab-vencida", "lab-inventado", "lab-ana-falso")
 
 
 if __name__ == "__main__":

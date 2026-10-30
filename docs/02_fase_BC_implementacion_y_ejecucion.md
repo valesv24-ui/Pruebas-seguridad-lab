@@ -24,18 +24,18 @@ Decisiones de diseño de las pruebas:
 
 | Ciclo | Fase | Commit | Evidencia | Qué muestra |
 | --- | --- | --- | --- | --- |
-| 1 · Autorización y confidencialidad (SEC-01, 02, 05, 06) | Rojo | `d463383` | `evidencias/ciclo1_1_rojo.txt` | 11 pruebas, 7 fallos: IDOR horizontal, cambio entre sedes, bitácora sin denegaciones y con token |
-| | Verde | `c4c1dc5` | `ciclo1_2_verde.txt` | `puede_leer`, `puede_modificar_nota`, `_auditar`: 11/11 |
-| | Refactor | `f51c7f8` | `ciclo1_3_refactor.txt` | Se extrae `_resolver` y constantes de error: 11/11 |
-| 2 · Sesiones, validación y robustez (SEC-03, 04, 07) | Rojo | `d9e937f` | `ciclo2_1_rojo.txt` | 24 pruebas, 17 fallos: sesiones revocadas/expiradas válidas, notas 101/-1/true/NaN/inf aceptadas, Content-Length -1 bloquea el hilo, ruta `/expedientes/101/x/nota` modifica el 101 |
-| | Verde | `84b2427` | `ciclo2_2_verde.txt` | 24/24 |
-| | Refactor | `92b457d` | `ciclo2_3_refactor.txt` | Se extrae `_leer_nota` y `TAMANO_MAXIMO_CUERPO`: 28/28 |
-| Fase C · Regresión por hallazgo de la revisión estática (SEC-06) | Rojo | `959d2f2` | `faseC_regresion_1_rojo.txt` | 2 pruebas nuevas fallan: revocaciones y accesos con sesión inválida sin auditar |
-| | Verde | `e2774f1` | `faseC_regresion_2_verde.txt` | 30/30 (regresión completa) |
+| 1 · Autorización y confidencialidad (SEC-01, 02, 05, 06) | Rojo | `8924722` | `evidencias/ciclo1_1_rojo.txt` | 11 pruebas, 7 fallos: IDOR horizontal, cambio entre sedes, bitácora sin denegaciones y con token |
+| | Verde | `e535029` | `ciclo1_2_verde.txt` | `puede_leer`, `puede_modificar_nota`, `_auditar`: 11/11 |
+| | Refactor | `9557c79` | `ciclo1_3_refactor.txt` | Se extrae `_resolver` y constantes de error: 11/11 |
+| 2 · Sesiones, validación y robustez (SEC-03, 04, 07) | Rojo | `fe7b49e` | `ciclo2_1_rojo.txt` | 24 pruebas, 17 fallos: sesiones revocadas/expiradas válidas, notas 101/-1/true/NaN/inf aceptadas, Content-Length -1 bloquea el hilo, ruta `/expedientes/101/x/nota` modifica el 101 |
+| | Verde | `0fbcaac` | `ciclo2_2_verde.txt` | 24/24 |
+| | Refactor | `09579d2` | `ciclo2_3_refactor.txt` | Se extrae `_leer_nota` y `TAMANO_MAXIMO_CUERPO`: 28/28 |
+| Fase C · Regresión por hallazgo de la revisión estática (SEC-06) | Rojo | `91a7963` | `faseC_regresion_1_rojo.txt` | 2 pruebas nuevas fallan: revocaciones y accesos con sesión inválida sin auditar |
+| | Verde | `d9a5781` | `faseC_regresion_2_verde.txt` | 30/30 (regresión completa) |
 
 ## C.1 Ejecución de la suite en estado limpio (2 veces)
 
-Cada ejecución se hizo sobre un **clon nuevo** del repositorio, sin `__pycache__` ni entorno previo, en el commit `a8e464f`.
+Cada ejecución se hizo sobre un **clon nuevo** del repositorio, sin `__pycache__` ni entorno previo, en el commit `154d6a3`.
 
 | | Valor |
 | --- | --- |
@@ -44,6 +44,8 @@ Cada ejecución se hizo sobre un **clon nuevo** del repositorio, sin `__pycache_
 | SO | Linux 6.18.44 (contenedor) |
 | Ejecución 1 | 30 pruebas, **OK**, 6,05 s: `evidencias/ejecucion_limpia_1.txt` |
 | Ejecución 2 | 30 pruebas, **OK**, 6,05 s: `evidencias/ejecucion_limpia_2.txt` |
+
+Nota: los archivos `ejecucion_limpia_1.txt` y `_2.txt` registran el hash `a8e464f`, que es el que tenía ese commit antes de integrar el trabajo de la Fase A/F con `git pull --rebase`; en el historial actual el mismo commit es `154d6a3`. Los hashes de todo este documento corresponden al historial vigente de `main`.
 
 Resultados idénticos en ambas: no hay pruebas intermitentes ni dependientes del orden.
 
@@ -81,14 +83,14 @@ Cada defecto está **confirmado** por una prueba que falla sobre el código base
 
 | ID | Amenaza / req. | Defecto | Severidad | Pruebas que lo confirman | Corrección (commit) |
 | --- | --- | --- | --- | --- | --- |
-| D-01 | R-01 · SEC-01 | Lectura de expedientes ajenos (IDOR horizontal y entre sedes): no hay política de autorización de lectura | Crítica | TC-04, TC-05, API-TC04, MP-02 | `puede_leer` (`c4c1dc5`) |
-| D-02 | R-02 · SEC-02 | Un docente cambia notas de otra sede: solo se valida el rol | Crítica | TC-06, API-TC06, MP-03 | `puede_modificar_nota` (`c4c1dc5`) |
-| D-03 | R-03 · SEC-03 | Sesiones revocadas y expiradas siguen siendo válidas; se puede revocar una sesión inválida | Alta | TC-08, TC-09, API-TC08, MP-06, MP-07 | `autenticar` y `revocar_sesion` (`84b2427`) |
-| D-04 | R-04 · SEC-04 | La nota no se valida (rango, `bool`, `NaN`, `inf`) | Alta | TC-11, TC-12, API-TC11, API-TC12, MP-04 | `_nota_valida` (`84b2427`) |
-| D-05 | R-07 · SEC-07 | `Content-Length: -1` deja el hilo bloqueado esperando datos (DoS local) | Media | API-SEC07 (cabecera inválida) | Rechazo 400 si `< 0` (`84b2427`) |
-| D-06 | R-02 · SEC-07 | Ruta ambigua `POST /expedientes/101/x/nota` se resuelve como actualización del 101 | Media | API-SEC07 (rutas ambiguas) | Rutas por segmentos exactos (`84b2427`) |
-| D-07 | R-05 · SEC-06 | La bitácora almacena el token completo y no el usuario | Media | TC-02, TC-04, API-SEC06 | `_auditar` (`c4c1dc5`) |
-| D-08 | R-08 · SEC-06 | No se auditan denegaciones (403), intentos con sesión inválida (401) ni revocaciones | Media | TC-04, API-SEC06, `test_SEC06_*` | `_auditar` y `_resolver` (`c4c1dc5`, `e2774f1`) |
+| D-01 | R-01 · SEC-01 | Lectura de expedientes ajenos (IDOR horizontal y entre sedes): no hay política de autorización de lectura | Crítica | TC-04, TC-05, API-TC04, MP-02 | `puede_leer` (`e535029`) |
+| D-02 | R-02 · SEC-02 | Un docente cambia notas de otra sede: solo se valida el rol | Crítica | TC-06, API-TC06, MP-03 | `puede_modificar_nota` (`e535029`) |
+| D-03 | R-03 · SEC-03 | Sesiones revocadas y expiradas siguen siendo válidas; se puede revocar una sesión inválida | Alta | TC-08, TC-09, API-TC08, MP-06, MP-07 | `autenticar` y `revocar_sesion` (`0fbcaac`) |
+| D-04 | R-04 · SEC-04 | La nota no se valida (rango, `bool`, `NaN`, `inf`) | Alta | TC-11, TC-12, API-TC11, API-TC12, MP-04 | `_nota_valida` (`0fbcaac`) |
+| D-05 | R-07 · SEC-07 | `Content-Length: -1` deja el hilo bloqueado esperando datos (DoS local) | Media | API-SEC07 (cabecera inválida) | Rechazo 400 si `< 0` (`0fbcaac`) |
+| D-06 | R-02 · SEC-07 | Ruta ambigua `POST /expedientes/101/x/nota` se resuelve como actualización del 101 | Media | API-SEC07 (rutas ambiguas) | Rutas por segmentos exactos (`0fbcaac`) |
+| D-07 | R-05 · SEC-06 | La bitácora almacena el token completo y no el usuario | Media | TC-02, TC-04, API-SEC06 | `_auditar` (`e535029`) |
+| D-08 | R-08 · SEC-06 | No se auditan denegaciones (403), intentos con sesión inválida (401) ni revocaciones | Media | TC-04, API-SEC06, `test_SEC06_*` | `_auditar` y `_resolver` (`e535029`, `d9a5781`) |
 
 ## C.5 Observaciones no corregidas y riesgo residual
 

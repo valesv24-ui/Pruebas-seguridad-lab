@@ -1,10 +1,10 @@
 # Fase F · Análisis de resultados y dictamen
 
-Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones reales de la Fase C (`docs/02_fase_BC_implementacion_y_ejecucion.md` y la carpeta `evidencias/`). El código base es el commit `75b3565`; la versión evaluada, el `e2774f1`.
+Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones reales de la Fase C (`docs/02_fase_BC_implementacion_y_ejecucion.md` y la carpeta `evidencias/`). El código base es el commit `75b3565`; la versión evaluada, el `d9a5781`.
 
 ## F.1 Consolidación de los 12 casos
 
-| Caso | Tipo | Requisito | Código base (`75b3565`) | Versión corregida (`e2774f1`) | Evidencia |
+| Caso | Tipo | Requisito | Código base (`75b3565`) | Versión corregida (`d9a5781`) | Evidencia |
 | --- | --- | --- | --- | --- | --- |
 | TC-01 | Positivo | SEC-01 | Aprobado | Aprobado | `suite_final_sobre_codigo_base.txt`, `ejecucion_limpia_1/2.txt` |
 | TC-02 | Positivo | SEC-02, SEC-06 | **Fallido** | Aprobado | ídem |
@@ -82,7 +82,7 @@ El detalle completo está en `../hallazgos.csv`, con la plantilla del Anexo A.2.
 
 Fundamento:
 
-1. Los dos hallazgos críticos (H-01 y H-02) y los dos altos (H-03 y H-04) están corregidos. Cada uno se confirmó con una prueba que falla en `75b3565` y pasa en `e2774f1`, y con pruebas manuales por HTTP.
+1. Los dos hallazgos críticos (H-01 y H-02) y los dos altos (H-03 y H-04) están corregidos. Cada uno se confirmó con una prueba que falla en `75b3565` y pasa en `d9a5781`, y con pruebas manuales por HTTP.
 2. No quedan defectos confirmados abiertos de severidad crítica, alta ni media.
 3. La autenticación es **simulada** (tokens estáticos y legibles, sin contraseñas ni caducidad por tiempo). Ningún resultado de esta campaña demuestra la seguridad de un mecanismo de autenticación real.
 

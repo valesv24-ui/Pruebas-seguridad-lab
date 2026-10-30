@@ -66,6 +66,12 @@ class PruebasApi(unittest.TestCase):
     def assert_solo_error(self, datos):
         self.assertEqual({"error"}, set(datos))
 
+    def assert_bitacora_sin_tokens(self):
+        """SEC-06: ningún token de las sesiones aparece en la bitácora."""
+        texto = str(self.estado["auditoria"])
+        for token in self.estado["sesiones"]:
+            self.assertNotIn(token, texto)
+
     # --- Ciclo 1: autorización, confidencialidad y bitácora ----------------
     def test_API_TC01_lectura_legitima_por_http(self):
         codigo, respuesta, datos = self.peticion("GET", "/expedientes/101", token="lab-ana")
@@ -80,7 +86,7 @@ class PruebasApi(unittest.TestCase):
         self.assert_solo_error(datos)
         self.assertEqual("no-store", respuesta.getheader("Cache-Control"))
         self.assertEqual("denegado", self.estado["auditoria"][-1]["resultado"])
-        self.assertNotIn("lab-", str(self.estado["auditoria"]))
+        self.assert_bitacora_sin_tokens()
 
     def test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto(self):
         codigo, _, datos = self.peticion(
@@ -94,7 +100,7 @@ class PruebasApi(unittest.TestCase):
         self.peticion("GET", "/expedientes/202", token="lab-ana")                       # denegada
         self.peticion("POST", "/expedientes/101/nota", token="lab-maria", cuerpo='{"nota":85}')  # permitida
         self.assertEqual(3, len(self.estado["auditoria"]))
-        self.assertNotIn("lab-", str(self.estado["auditoria"]))
+        self.assert_bitacora_sin_tokens()
 
     # --- Ciclo 2: sesiones (SEC-03), validación (SEC-04) y robustez (SEC-07) --
     def test_API_TC08_revocar_por_endpoint_invalida_la_sesion(self):
@@ -136,7 +142,7 @@ class PruebasApi(unittest.TestCase):
                 self.assert_solo_error(datos)
                 self.assertEqual(82, self.nota_guardada("101"))
 
-    def test_API_SEC07_cuerpo_malformado_o_cabecera_invalida(self):
+    def test_API_SEC07_entrada_malformada_responde_400(self):
         casos = [
             ("JSON roto", {"cuerpo": "{"}),
             ("lista JSON", {"cuerpo": "[1, 2]"}),
