@@ -1,6 +1,6 @@
 # Ejecución limpia 1 de 2
 Fecha: 2026-10-29T15:39:14-06:00
-Commit: a8e464f (docs: corregir conteo de fallos del estado rojo en el README)
+Commit: 154d6a3 (docs: corregir conteo de fallos del estado rojo en el README) [hash original a8e464f, anterior al git pull --rebase; corregido el 2026-10-30]
 SO: Linux 6.18.44-fc-v185
 Python: Python 3.13.18
 Directorio: clon nuevo, sin __pycache__ ni entorno previo

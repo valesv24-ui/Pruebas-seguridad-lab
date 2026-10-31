@@ -17,7 +17,7 @@ La persona que ejecutó la prueba **no escribió el README**: lo redactó la Per
 | --- | --- | --- | --- | --- |
 | Instalación: entrar a la carpeta | `cd ...\Pruebas-seguridad-lab\laboratorio_seguridad` | Correcto | Sí | El README indica claramente que todos los comandos se ejecutan desde `laboratorio_seguridad/`. |
 | Verificar la versión | `python --version` | `Python 3.14.6` | Sí | La versión es más nueva que la probada (3.13); funcionó sin cambios (OBR-05). |
-| Ejecutar toda la suite | `python -m unittest discover -s tests -v` | `Ran 30 tests in 6.205s — OK` | Sí | Coincide con el resultado esperado del README ("Ran 30 tests ... OK, unos 6 segundos"). No hizo falta instalar paquetes ni levantar el servidor. |
+| Ejecutar toda la suite | `python -m unittest discover -s tests -v` | `Ran 30 tests in 6.205s — OK` | Sí | Coincide con el resultado esperado del README en ese momento ("Ran 30 tests ... OK, unos 6 segundos"; hoy la suite tiene 34 pruebas y el README dice 34). No hizo falta instalar paquetes ni levantar el servidor. |
 | Lectura del reporte | — | — | Parcialmente | Las líneas `[LAB] "GET ..." 401 -` del servidor se mezclan con los nombres de las pruebas y el reporte cuesta más de leer (OBR-02). |
 
 **Conclusión:** los pasos del README fueron **suficientes** para reproducir la suite completa en Windows con una versión de Python distinta de la usada por el autor, sin pasos adicionales. Las mejoras propuestas (OBR-02, OBR-05 y OBR-06) son de claridad, no bloqueantes.

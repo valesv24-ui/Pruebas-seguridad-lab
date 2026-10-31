@@ -4,7 +4,7 @@ Proyecto: *Laboratorio local de seguridad de expedientes académicos*. Todo se e
 
 ## B.1 Automatización de los casos
 
-Se automatizaron **los 12 casos** (el mínimo era 8), más 6 pruebas complementarias de integración (SEC-03, SEC-06 y 4 de SEC-07) y 2 de auditoría. Total: **30 pruebas** (26 nuestras + 4 de la suite inicial del profesor, que se conserva).
+Se automatizaron **los 12 casos** (el mínimo era 8), más 6 pruebas complementarias de integración (SEC-03, SEC-06 y 4 de SEC-07) y 2 de auditoría. Total al momento de las ejecuciones limpias de C.1: **30 pruebas** (26 nuestras + 4 de la suite inicial del profesor, que se conserva). Después se agregaron TC-13 (OBS-07) y 3 pruebas de mensajes (OBR-04): **34 pruebas** en la versión final (`evidencias/ejecucion_final_1.txt` y `ejecucion_final_2.txt`, ambas OK).
 
 | Archivo | Nivel | Pruebas | Contenido |
 | --- | --- | --- | --- |
@@ -31,21 +31,35 @@ Decisiones de diseño de las pruebas:
 | | Verde | `0fbcaac` | `ciclo2_2_verde.txt` | 24/24 |
 | | Refactor | `09579d2` | `ciclo2_3_refactor.txt` | Se extrae `_leer_nota` y `TAMANO_MAXIMO_CUERPO`: 28/28 |
 | Fase C · Regresión por hallazgo de la revisión estática (SEC-06) | Rojo | `91a7963` | `faseC_regresion_1_rojo.txt` | 2 pruebas nuevas fallan: revocaciones y accesos con sesión inválida sin auditar |
-| | Verde | `d9a5781` | `faseC_regresion_2_verde.txt` | 30/30 (regresión completa) |
+| | Verde | `d9a5781` | `faseC_regresion_2_verde.txt` | 30/30 (regresión completa; la suite tenía entonces 30 pruebas) |
 
 ## C.1 Ejecución de la suite en estado limpio (2 veces)
 
-Cada ejecución se hizo sobre un **clon nuevo** del repositorio, sin `__pycache__` ni entorno previo, en el commit `154d6a3`.
+### C.1a Versión final (34 pruebas): ejecuciones vigentes
+
+Cada ejecución se hizo sobre un **clon nuevo** del repositorio en el commit `b603473`, sin `__pycache__` ni entorno previo. Los commits posteriores solo modifican documentos, CSV y evidencias: `git diff b603473 HEAD -- laboratorio_seguridad` queda vacío.
+
+| | Valor |
+| --- | --- |
+| Comando | `python3 -m unittest discover -s tests -v` (desde `laboratorio_seguridad/`) |
+| Python | 3.12.3 |
+| SO | Linux 6.18.44 (contenedor) |
+| Ejecución 1 | 34 pruebas, **OK**, 6,04 s: `evidencias/ejecucion_final_1.txt` |
+| Ejecución 2 | 34 pruebas, **OK**, 6,04 s: `evidencias/ejecucion_final_2.txt` |
+
+### C.1b Cifras históricas (suite de 30 pruebas, commit `154d6a3`)
+
+Se conservan como registro del avance. Cada ejecución se hizo sobre un **clon nuevo** del repositorio, sin `__pycache__` ni entorno previo, en el commit `154d6a3`.
 
 | | Valor |
 | --- | --- |
 | Comando | `python3 -m unittest discover -s tests -v` (desde `laboratorio_seguridad/`) |
 | Python | 3.13.18 (el código exige 3.10+; no hay dependencias externas) |
 | SO | Linux 6.18.44 (contenedor) |
-| Ejecución 1 | 30 pruebas, **OK**, 6,05 s: `evidencias/ejecucion_limpia_1.txt` |
-| Ejecución 2 | 30 pruebas, **OK**, 6,05 s: `evidencias/ejecucion_limpia_2.txt` |
+| Ejecución 1 (histórica) | 30 pruebas, **OK**, 6,05 s: `evidencias/ejecucion_limpia_1.txt` |
+| Ejecución 2 (histórica) | 30 pruebas, **OK**, 6,05 s: `evidencias/ejecucion_limpia_2.txt` |
 
-Nota: los archivos `ejecucion_limpia_1.txt` y `_2.txt` registran el hash `a8e464f`, que es el que tenía ese commit antes de integrar el trabajo de la Fase A/F con `git pull --rebase`; en el historial actual el mismo commit es `154d6a3`. Los hashes de todo este documento corresponden al historial vigente de `main`.
+Nota: el encabezado de `ejecucion_limpia_1.txt` y `_2.txt` se corrigió al hash `154d6a3`. Originalmente decía `a8e464f`, que era el hash de ese commit antes de integrar el trabajo de la Fase A/F con `git pull --rebase`; ese hash ya no existe en el historial. Los hashes de todo este documento corresponden al historial vigente de `main`.
 
 Resultados idénticos en ambas: no hay pruebas intermitentes ni dependientes del orden.
 

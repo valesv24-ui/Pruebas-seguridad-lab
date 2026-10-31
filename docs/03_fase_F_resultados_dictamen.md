@@ -1,12 +1,12 @@
 # Fase F · Análisis de resultados y dictamen
 
-Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones reales de la Fase C (`docs/02_fase_BC_implementacion_y_ejecucion.md` y la carpeta `evidencias/`). El código base es el commit `75b3565`; la versión evaluada, el `d9a5781`.
+Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones reales de la Fase C (`docs/02_fase_BC_implementacion_y_ejecucion.md` y la carpeta `evidencias/`). El código base es el commit `75b3565`; la versión corregida evaluada, el `b603473` (el código fuente no cambia en los commits posteriores, que solo agregan documentos y evidencias).
 
 ## F.1 Consolidación de los 13 casos
 
-| Caso | Tipo | Requisito | Código base (`75b3565`) | Versión corregida (`d9a5781`) | Evidencia |
+| Caso | Tipo | Requisito | Código base (`75b3565`) | Versión corregida (`b603473`) | Evidencia |
 | --- | --- | --- | --- | --- | --- |
-| TC-01 | Positivo | SEC-01 | Aprobado | Aprobado | `suite_final_sobre_codigo_base.txt`, `ejecucion_limpia_1/2.txt` |
+| TC-01 | Positivo | SEC-01 | Aprobado | Aprobado | `suite_final_sobre_codigo_base.txt`, `ejecucion_final_1/2.txt` |
 | TC-02 | Positivo | SEC-02, SEC-06 | **Fallido** | Aprobado | ídem |
 | TC-03 | Positivo | SEC-01 | Aprobado | Aprobado | ídem |
 | TC-04 | Negativo | SEC-01, SEC-05, SEC-06 | **Fallido** | Aprobado | ídem + MP (API) |
@@ -18,7 +18,7 @@ Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones re
 | TC-10 | Frontera | SEC-04 | Aprobado | Aprobado | ídem |
 | TC-11 | Frontera | SEC-04, SEC-05 | **Fallido** | Aprobado | ídem + MP-04 |
 | TC-12 | Frontera | SEC-04 | **Fallido** | Aprobado | ídem |
-| TC-13 | Negativo | SEC-02, SEC-04, SEC-05 | **Fallido** | Aprobado | Prueba `test_OBS07_...` ejecutada contra `75b3565` (12 subcasos fallan) y contra la versión corregida (31/31) |
+| TC-13 | Negativo | SEC-02, SEC-04, SEC-05 | **Fallido** | Aprobado | Prueba `test_OBS07_...` ejecutada contra `75b3565` (12 subcasos fallan) y contra la versión corregida (34/34 en `b603473`) |
 
 | Estado | Código base | Versión corregida |
 | --- | --- | --- |
@@ -47,8 +47,9 @@ Los 4 casos que aprueban en el código base (TC-01, TC-03, TC-07 y TC-10) verifi
 | Conjunto | Código base | Versión corregida |
 | --- | --- | --- |
 | Suite automatizada nueva (26 pruebas) | 8 aprobadas, 18 fallidas (17 FAIL + 1 ERROR) → 30,8 % | 26 / 26 |
-| Suite completa (26 + 4 del profesor) | — | 30 / 30, en 2 corridas limpias idénticas |
+| Suite completa (26 + 4 del profesor), histórico en `154d6a3` | — | 30 / 30, en 2 corridas limpias idénticas |
 | Suite completa tras OBS-06 y OBS-07 (27 + 4) | — | 31 / 31 |
+| Suite completa tras OBR-01 a OBR-06 (30 + 4) | 24 de 34 pruebas fallan, 0 ERROR (`evidencias/obr_01_03_suite_sobre_codigo_base.txt`) | 34 / 34, en 2 corridas limpias (`evidencias/ejecucion_final_1.txt` y `_2.txt`) |
 | Pruebas manuales (MP-01 a MP-08) | 3 aprobadas, 5 fallidas → 37,5 % | 8 / 8 → 100 % |
 
 Una "prueba válida" para la cobertura es una que se ejecuta, tiene un oráculo explícito y **se demostró que falla cuando el control falla** (corrida contra `75b3565`). La cobertura es igual en ambas versiones porque mide si las pruebas existen, no si pasan.
@@ -93,7 +94,7 @@ Fundamento:
 Condiciones:
 
 - **C-1.** Ejecutar solo en `127.0.0.1` y solo con los datos de `estado_inicial()`.
-- **C-2.** Correr la suite completa (31 pruebas en verde) antes de cada cambio o entrega.
+- **C-2.** Correr la suite completa (34 pruebas en verde) antes de cada cambio o entrega.
 - **C-3.** Mantener el aviso "NO apto para producción" en el README y en el código.
 - **C-4.** Investigar H-10 con una prueba concurrente antes de cualquier uso con varios usuarios simultáneos.
 
@@ -110,6 +111,6 @@ Condiciones:
 | Bitácora en memoria, sin límite ni integridad | Laboratorio sin persistencia | Almacenamiento de solo-anexión, con marca de tiempo y protegido |
 | Tokens estáticos y sin TLS | Autenticación simulada (alcance A.1) | Autenticación real, sesiones con caducidad y TLS fuera de loopback |
 
-**Limitaciones del estudio:** las pruebas cubren los valores y escenarios diseñados, no todo el espacio de entradas. No hubo DAST automatizado ni pruebas de concurrencia. Las corridas de referencia se hicieron en Linux con Python 3.13; Windows se valida en la prueba de reproducibilidad de la Fase E. Las pruebas demuestran que los controles probados funcionan; **no demuestran ausencia de defectos**.
+**Limitaciones del estudio:** las pruebas cubren los valores y escenarios diseñados, no todo el espacio de entradas. No hubo DAST automatizado ni pruebas de concurrencia. Las corridas históricas se hicieron en Linux con Python 3.13 y las finales con Python 3.12.3; Windows se valida en la prueba de reproducibilidad de la Fase E. Las pruebas demuestran que los controles probados funcionan; **no demuestran ausencia de defectos**.
 
-**Responsable de la decisión (hipotético):** Valery Salas Vargas, Líder de QA del equipo. Fecha: 2026-10-29.
+**Responsable de la decisión (hipotético):** Valery Salas Vargas, Líder de QA del equipo. Fecha: 2026-10-30.
