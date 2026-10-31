@@ -6,8 +6,8 @@
 | --- | --- |
 | Proyecto | Laboratorio local de seguridad de expedientes académicos |
 | Fecha | 30 de octubre de 2026 |
-| Inspector (revisor) | Persona 2: [NOMBRE] |
-| Autor del material inspeccionado | Persona 1: [NOMBRE] |
+| Inspector (revisor) | Persona 2: Maykel Meoño González |
+| Autor del material inspeccionado | Persona 1: Valery Salas Vargas |
 | Objeto inspeccionado | Política de acceso de la Fase A (`docs/01_fase_A_requisitos_amenazas.md`, secciones A.3 a A.7) y los casos **TC-04** y **TC-06** de `casos_prueba.csv`, con su fila en `matriz_trazabilidad.csv` |
 | Criterios de inspección | Claridad y verificabilidad del requisito; consistencia entre documento, casos y matriz; oráculos observables; cobertura de la amenaza asociada |
 | Método | Lectura cruzada de los tres artefactos contra el README (reglas esperadas) y la política de acceso (rol, sede y dueño) |
@@ -45,11 +45,28 @@ La política de acceso y los dos casos son **utilizables, con correcciones pendi
 
 | Observación | Estado |
 | --- | --- |
-| OBS-01 a OBS-08 | Abierta (a la espera de respuesta de la Persona 1) |
+| OBS-01, OBS-02, OBS-03, OBS-04, OBS-05, OBS-08 | Cerrada (ver sección 7) |
+| OBS-06, OBS-07 | Aceptada; diseño actualizado, automatización pendiente de la Persona 2 (ver sección 7) |
 
 ## 6. Firmas
 
 | Rol | Nombre | Fecha |
 | --- | --- | --- |
-| Inspector | | 30/10/2026 |
-| Autor | | |
+| Inspector | Maykel Meoño González | 30/10/2026 |
+| Autor | Valery Salas Vargas | 30/10/2026 |
+
+
+## 7. Respuesta del autor y acciones tomadas
+
+Responde: Valery Salas Vargas (Persona 1, autora de la Fase A y del diseño de casos). Fecha: 30/10/2026.
+
+| ID | Decisión | Acción tomada | Archivos modificados | Estado |
+| --- | --- | --- | --- | --- |
+| OBS-01 | **Aceptada.** Se mantiene el orden autenticar → existir → autorizar y se documenta la consecuencia. | SEC-01 ahora dice explícitamente que un ID inexistente recibe 404 antes de autorizar, con la precedencia 401 → 404 → 403 → 400. Se agregó la amenaza **R-09** (enumeración de IDs, prioridad Baja). La fuga se registra como riesgo residual **H-09** en la Fase F. Se propone a la Persona 2 una prueba complementaria con un ID inexistente. | `docs/01` (A.4, A.5, A.7) | Cerrada |
+| OBS-02 | **Aceptada.** | El oráculo "sin tokens" de SEC-06, CA-05, TC-02 y TC-04 ya no depende del prefijo `lab-`: ahora exige que ningún token de `estado["sesiones"]` ni enviado en la petición aparezca en la bitácora. La Persona 2 ya adaptó las pruebas (`assert_bitacora_sin_tokens`, commit `e5d4c0c`). | `docs/01`, `casos_prueba.csv`, `matriz_trazabilidad.csv`, `hallazgos.csv` (H-07) | Cerrada |
+| OBS-03 | **Aceptada.** | SEC-05 incluye el 413 y define "mensaje genérico" con una regla comprobable: texto fijo por código, sin nota, estudiante, sede ni token, y 401 idéntico en sus cuatro variantes. | `docs/01` (A.5) | Cerrada |
+| OBS-04 | **Aceptada.** | Se agregó la tabla **A.5.1** con los valores permitidos de la bitácora. La revocación y los intentos con sesión inválida ya están cubiertos por `test_SEC06_revocacion_queda_auditada` y `test_SEC06_sesion_invalida_se_audita_sin_token`, que figuran en la matriz. También se corrigió la matriz, que decía `no_autenticado` cuando la implementación registra `denegado` con usuario `null`. | `docs/01`, `matriz_trazabilidad.csv`, `hallazgos.csv` (H-08) | Cerrada |
+| OBS-05 | **Aceptada.** | SEC-05 se relaciona ahora con R-01, R-02, R-03, R-04 y R-08 en A.5 y A.7, igual que en la matriz. | `docs/01` (A.5, A.7) | Cerrada |
+| OBS-06 | **Aceptada.** | Se agregó al diseño de TC-06 el subcaso simétrico (Pedro, de Pacífico, → expediente 101 de Central) y la comprobación del evento `actualizacion / denegado`. **Pendiente:** que la Persona 2 lo agregue como `subTest` en `test_TC06_...`. | `casos_prueba.csv` (TC-06) | Aceptada, automatización pendiente |
+| OBS-07 | **Aceptada.** | La precedencia quedó escrita en SEC-01, y SEC-02 indica que la autorización se evalúa antes de validar la nota (otra sede + nota inválida → 403). Se sugiere a la Persona 2 una prueba de esa combinación. | `docs/01` (A.5) | Aceptada, automatización pendiente |
+| OBS-08 | **Aceptada parcialmente.** | Las pruebas manuales MP-01 a MP-08 ya están definidas con petición y resultado esperado en `docs/02_fase_BC_implementacion_y_ejecucion.md` (C.2), y las pruebas complementarias se identifican por el nombre del método. Se corrigió MP-08 en la matriz para indicar la petición completa. | `matriz_trazabilidad.csv` | Cerrada |
