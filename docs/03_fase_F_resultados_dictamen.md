@@ -2,7 +2,7 @@
 
 Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones reales de la Fase C (`docs/02_fase_BC_implementacion_y_ejecucion.md` y la carpeta `evidencias/`). El código base es el commit `75b3565`; la versión evaluada, el `d9a5781`.
 
-## F.1 Consolidación de los 12 casos
+## F.1 Consolidación de los 13 casos
 
 | Caso | Tipo | Requisito | Código base (`75b3565`) | Versión corregida (`d9a5781`) | Evidencia |
 | --- | --- | --- | --- | --- | --- |
@@ -18,25 +18,28 @@ Responsable de la fase: Valery Salas Vargas. Fuente de los datos: ejecuciones re
 | TC-10 | Frontera | SEC-04 | Aprobado | Aprobado | ídem |
 | TC-11 | Frontera | SEC-04, SEC-05 | **Fallido** | Aprobado | ídem + MP-04 |
 | TC-12 | Frontera | SEC-04 | **Fallido** | Aprobado | ídem |
+| TC-13 | Negativo | SEC-02, SEC-04, SEC-05 | **Fallido** | Aprobado | Prueba `test_OBS07_...` ejecutada contra `75b3565` (12 subcasos fallan) y contra la versión corregida (31/31) |
 
 | Estado | Código base | Versión corregida |
 | --- | --- | --- |
-| Aprobado | 4 | 12 |
-| Fallido | 8 | 0 |
+| Aprobado | 4 | 13 |
+| Fallido | 9 | 0 |
 | Bloqueado | 0 | 0 |
 | No ejecutado | 0 | 0 |
-| **Planificados** | **12** | **12** |
+| **Planificados** | **13** | **13** |
+
+TC-13 se agregó después de la inspección cruzada (OBS-07): verifica que la autorización se evalúe antes que la validación. Contra el código base falla, porque un docente de otra sede recibe 200 o 400 en lugar de 403.
 
 Los 4 casos que aprueban en el código base (TC-01, TC-03, TC-07 y TC-10) verifican controles que ya existían o que la corrección no debía volver demasiado restrictivos. Que pasen antes y después muestra que las correcciones no rompieron los accesos legítimos.
 
 ## F.2 Indicadores
 
-**Sobre los 12 casos diseñados:**
+**Sobre los 13 casos diseñados (12 originales + TC-13):**
 
 | Indicador | Fórmula | Código base | Versión corregida |
 | --- | --- | --- | --- |
-| Tasa de aprobación | aprobados / (aprobados + fallidos) × 100 | 4 / (4 + 8) × 100 = **33,3 %** | 12 / (12 + 0) × 100 = **100 %** |
-| Avance | (aprobados + fallidos) / planificados × 100 | (4 + 8) / 12 × 100 = **100 %** | (12 + 0) / 12 × 100 = **100 %** |
+| Tasa de aprobación | aprobados / (aprobados + fallidos) × 100 | 4 / (4 + 9) × 100 = **30,8 %** | 13 / (13 + 0) × 100 = **100 %** |
+| Avance | (aprobados + fallidos) / planificados × 100 | (4 + 9) / 13 × 100 = **100 %** | (13 + 0) / 13 × 100 = **100 %** |
 | Cobertura de requisitos | requisitos con ≥1 prueba válida / requisitos definidos × 100 | 7 / 7 × 100 = **100 %** | 7 / 7 × 100 = **100 %** |
 
 **Datos complementarios:**
@@ -45,6 +48,7 @@ Los 4 casos que aprueban en el código base (TC-01, TC-03, TC-07 y TC-10) verifi
 | --- | --- | --- |
 | Suite automatizada nueva (26 pruebas) | 8 aprobadas, 18 fallidas (17 FAIL + 1 ERROR) → 30,8 % | 26 / 26 |
 | Suite completa (26 + 4 del profesor) | — | 30 / 30, en 2 corridas limpias idénticas |
+| Suite completa tras OBS-06 y OBS-07 (27 + 4) | — | 31 / 31 |
 | Pruebas manuales (MP-01 a MP-08) | 3 aprobadas, 5 fallidas → 37,5 % | 8 / 8 → 100 % |
 
 Una "prueba válida" para la cobertura es una que se ejecuta, tiene un oráculo explícito y **se demostró que falla cuando el control falla** (corrida contra `75b3565`). La cobertura es igual en ambas versiones porque mide si las pruebas existen, no si pasan.
@@ -89,7 +93,7 @@ Fundamento:
 Condiciones:
 
 - **C-1.** Ejecutar solo en `127.0.0.1` y solo con los datos de `estado_inicial()`.
-- **C-2.** Correr la suite completa (30 pruebas en verde) antes de cada cambio o entrega.
+- **C-2.** Correr la suite completa (31 pruebas en verde) antes de cada cambio o entrega.
 - **C-3.** Mantener el aviso "NO apto para producción" en el README y en el código.
 - **C-4.** Investigar H-10 con una prueba concurrente antes de cualquier uso con varios usuarios simultáneos.
 
