@@ -46,7 +46,7 @@ La política de acceso y los dos casos son **utilizables, con correcciones pendi
 | Observación | Estado |
 | --- | --- |
 | OBS-01, OBS-02, OBS-03, OBS-04, OBS-05, OBS-08 | Cerrada (ver sección 7) |
-| OBS-06, OBS-07 | Aceptada; diseño actualizado, automatización pendiente de la Persona 2 (ver sección 7) |
+| OBS-06, OBS-07 | Cerrada (diseño actualizado y automatizado por la Persona 2; ver sección 7) |
 
 ## 6. Firmas
 
@@ -67,6 +67,6 @@ Responde: Valery Salas Vargas (Persona 1, autora de la Fase A y del diseño de c
 | OBS-03 | **Aceptada.** | SEC-05 incluye el 413 y define "mensaje genérico" con una regla comprobable: texto fijo por código, sin nota, estudiante, sede ni token, y 401 idéntico en sus cuatro variantes. | `docs/01` (A.5) | Cerrada |
 | OBS-04 | **Aceptada.** | Se agregó la tabla **A.5.1** con los valores permitidos de la bitácora. La revocación y los intentos con sesión inválida ya están cubiertos por `test_SEC06_revocacion_queda_auditada` y `test_SEC06_sesion_invalida_se_audita_sin_token`, que figuran en la matriz. También se corrigió la matriz, que decía `no_autenticado` cuando la implementación registra `denegado` con usuario `null`. | `docs/01`, `matriz_trazabilidad.csv`, `hallazgos.csv` (H-08) | Cerrada |
 | OBS-05 | **Aceptada.** | SEC-05 se relaciona ahora con R-01, R-02, R-03, R-04 y R-08 en A.5 y A.7, igual que en la matriz. | `docs/01` (A.5, A.7) | Cerrada |
-| OBS-06 | **Aceptada.** | Se agregó al diseño de TC-06 el subcaso simétrico (Pedro, de Pacífico, → expediente 101 de Central) y la comprobación del evento `actualizacion / denegado`. **Pendiente:** que la Persona 2 lo agregue como `subTest` en `test_TC06_...`. | `casos_prueba.csv` (TC-06) | Aceptada, automatización pendiente |
-| OBS-07 | **Aceptada.** | La precedencia quedó escrita en SEC-01, y SEC-02 indica que la autorización se evalúa antes de validar la nota (otra sede + nota inválida → 403). Se sugiere a la Persona 2 una prueba de esa combinación. | `docs/01` (A.5) | Aceptada, automatización pendiente |
+| OBS-06 | **Aceptada.** | Se agregó al diseño de TC-06 el subcaso simétrico (Pedro, de Pacífico, → expediente 101 de Central) y la comprobación del evento `actualizacion / denegado`. **Automatizado** por la Persona 2 como `subTest` en `test_TC06_docente_no_modifica_nota_de_otra_sede` (ambos sentidos, con comprobación del evento `actualizacion / denegado`). | `casos_prueba.csv` (TC-06), `tests/test_unidad.py` | Cerrada |
+| OBS-07 | **Aceptada.** | La precedencia quedó escrita en SEC-01, y SEC-02 indica que la autorización se evalúa antes de validar la nota (otra sede + nota inválida → 403). Automatizado por la Persona 2 como nuevo caso **TC-13** (`test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400`: 403 y no 400, nota intacta, evento `actualizacion / denegado`, en ambos sentidos). | `docs/01` (A.5), `casos_prueba.csv` (TC-13), `matriz_trazabilidad.csv`, `tests/test_unidad.py` | Cerrada |
 | OBS-08 | **Aceptada parcialmente.** | Las pruebas manuales MP-01 a MP-08 ya están definidas con petición y resultado esperado en `docs/02_fase_BC_implementacion_y_ejecucion.md` (C.2), y las pruebas complementarias se identifican por el nombre del método. Se corrigió MP-08 en la matriz para indicar la petición completa. | `matriz_trazabilidad.csv` | Cerrada |

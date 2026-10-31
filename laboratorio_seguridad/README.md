@@ -22,12 +22,12 @@ python --version
 
 | Qué | Comando |
 | --- | --- |
-| Toda la suite (30 pruebas) | `python -m unittest discover -s tests -v` |
+| Toda la suite (31 pruebas) | `python -m unittest discover -s tests -v` |
 | Solo unidad (lógica de negocio) | `python -m unittest tests.test_unidad -v` |
 | Solo integración (servidor HTTP real, puerto efímero) | `python -m unittest tests.test_api -v` |
 | Una prueba concreta | `python -m unittest tests.test_unidad.CasosNegativos.test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra -v` |
 
-Resultado esperado en la versión corregida: `Ran 30 tests ... OK` (unos 6 segundos). Cada prueba reinicia los datos sintéticos, y las de integración levantan su propio servidor en un puerto libre, por lo que **no hace falta tener `servidor.py` corriendo** y no choca con el puerto 8765.
+Resultado esperado en la versión corregida: `Ran 31 tests ... OK` (unos 6 segundos). Cada prueba reinicia los datos sintéticos, y las de integración levantan su propio servidor en un puerto libre, por lo que **no hace falta tener `servidor.py` corriendo** y no choca con el puerto 8765.
 
 Los nombres de las pruebas llevan el identificador del caso (`TC-01` a `TC-12`) de `casos_prueba.csv` y de `matriz_trazabilidad.csv`.
 

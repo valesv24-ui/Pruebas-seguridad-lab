@@ -71,11 +71,46 @@ class CasosNegativos(BaseUnidad):
         self.assert_solo_error(datos)
 
     def test_TC06_docente_no_modifica_nota_de_otra_sede(self):
-        self.assertEqual(91, self.nota_guardada("202"))
-        codigo, datos = actualizar_nota(self.estado, "lab-maria", "202", 10)
-        self.assertEqual(403, codigo)
-        self.assert_solo_error(datos)
-        self.assertEqual(91, self.nota_guardada("202"))
+        # Ambos sentidos (OBS-06): un control que compare mal las sedes en una sola dirección no pasa.
+        # (token, expediente, docente que intenta, nota original). El valor 10 es válido: el 403 se debe a la sede.
+        casos = [
+            ("lab-maria", "202", "maria", 91),  # Central -> Pacífico
+            ("lab-pedro", "101", "pedro", 82),  # Pacífico -> Central (subcaso simétrico)
+        ]
+        for token, expediente_id, usuario, original in casos:
+            with self.subTest(docente=usuario, expediente=expediente_id):
+                self.estado = estado_inicial()  # Estado reiniciado en cada subcaso.
+                self.assertEqual(original, self.nota_guardada(expediente_id))
+                codigo, datos = actualizar_nota(self.estado, token, expediente_id, 10)
+                self.assertEqual(403, codigo)
+                self.assert_solo_error(datos)
+                self.assertEqual(original, self.nota_guardada(expediente_id))
+                self.assertEqual(
+                    {"accion": "actualizacion", "usuario": usuario, "id": expediente_id, "resultado": "denegado"},
+                    self.estado["auditoria"][-1],
+                )
+                self.assert_bitacora_sin_tokens(token)
+
+    def test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400(self):
+        """Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403)."""
+        casos = [
+            ("lab-maria", "202", "maria", 91),  # Central -> Pacífico
+            ("lab-pedro", "101", "pedro", 82),  # Pacífico -> Central
+        ]
+        for token, expediente_id, usuario, original in casos:
+            for nota_invalida in (150, -1, True, float("nan"), "85", None):
+                with self.subTest(docente=usuario, nota=repr(nota_invalida)):
+                    self.estado = estado_inicial()
+                    codigo, datos = actualizar_nota(self.estado, token, expediente_id, nota_invalida)
+                    self.assertEqual(403, codigo)  # Si fuera 400, se validaría antes de autorizar.
+                    self.assert_solo_error(datos)
+                    self.assertEqual("Operación denegada", datos["error"])
+                    self.assertEqual(original, self.nota_guardada(expediente_id))
+                    self.assertEqual(
+                        {"accion": "actualizacion", "usuario": usuario, "id": expediente_id, "resultado": "denegado"},
+                        self.estado["auditoria"][-1],
+                    )
+                    self.assert_bitacora_sin_tokens(token)
 
     def test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas(self):
         for token in ("lab-admin", "lab-ana"):
