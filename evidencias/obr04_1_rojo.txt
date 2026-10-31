@@ -1,0 +1,247 @@
+# OBR-04 · ROJO: pruebas con los mensajes de Fase E.2; el codigo todavia devuelve los textos originales
+# Comando: python -m unittest tests.test_unidad.MensajesUsables tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 -v
+# Python: Python 3.12.3
+# Commit base: 22f357e (cambios sin confirmar)
+
+test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente (tests.test_unidad.MensajesUsables.test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente) ... FAIL
+test_E2_nota_invalida_indica_el_rango_permitido (tests.test_unidad.MensajesUsables.test_E2_nota_invalida_indica_el_rango_permitido) ... FAIL
+test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) ... 
+  test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='sin token') ... FAIL
+  test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='inventada') ... FAIL
+  test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='expirada') ... FAIL
+  test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='revocada') ... FAIL
+test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400)
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... 
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='150')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='-1')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='True')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='nan')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota="'85'")
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='None')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='150')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='-1')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='True')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='nan')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota="'85'")
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+  test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='None')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... FAIL
+
+======================================================================
+FAIL: test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente (tests.test_unidad.MensajesUsables.test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 234, in test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente
+    self.assertEqual({"error": self.MENSAJE_403}, datos)
+AssertionError: {'error': 'No tiene permiso para realizar esta operación sobre el expediente.'} != {'error': 'Operación denegada'}
+- {'error': 'No tiene permiso para realizar esta operación sobre el expediente.'}
++ {'error': 'Operación denegada'}
+
+======================================================================
+FAIL: test_E2_nota_invalida_indica_el_rango_permitido (tests.test_unidad.MensajesUsables.test_E2_nota_invalida_indica_el_rango_permitido)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 241, in test_E2_nota_invalida_indica_el_rango_permitido
+    self.assertEqual({"error": self.MENSAJE_400_NOTA}, datos)
+AssertionError: {'error': 'Nota inválida: debe ser un número entre 0 y 100.'} != {'error': 'Nota inválida'}
+- {'error': 'Nota inválida: debe ser un número entre 0 y 100.'}
++ {'error': 'Nota inválida'}
+
+======================================================================
+FAIL: test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='sin token')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 229, in test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir
+    self.assertEqual({"error": self.MENSAJE_401}, datos)
+AssertionError: {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'} != {'error': 'No autenticado'}
+- {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'}
++ {'error': 'No autenticado'}
+
+======================================================================
+FAIL: test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='inventada')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 229, in test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir
+    self.assertEqual({"error": self.MENSAJE_401}, datos)
+AssertionError: {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'} != {'error': 'No autenticado'}
+- {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'}
++ {'error': 'No autenticado'}
+
+======================================================================
+FAIL: test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='expirada')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 229, in test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir
+    self.assertEqual({"error": self.MENSAJE_401}, datos)
+AssertionError: {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'} != {'error': 'No autenticado'}
+- {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'}
++ {'error': 'No autenticado'}
+
+======================================================================
+FAIL: test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (tests.test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) (sesion='revocada')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 229, in test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir
+    self.assertEqual({"error": self.MENSAJE_401}, datos)
+AssertionError: {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'} != {'error': 'No autenticado'}
+- {'error': 'Sesión inválida o expirada. Inicie sesión nuevamente.'}
++ {'error': 'No autenticado'}
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='150')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='-1')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='True')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='nan')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota="'85'")
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='maria', nota='None')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='150')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='-1')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='True')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='nan')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota="'85'")
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+======================================================================
+FAIL: test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (tests.test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400) (docente='pedro', nota='None')
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403).
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/claude/a/Pruebas-seguridad-lab/laboratorio_seguridad/tests/test_unidad.py", line 113, in test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400
+    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
+AssertionError: 'No tiene permiso para realizar esta operación sobre el expediente.' != 'Operación denegada'
+- No tiene permiso para realizar esta operación sobre el expediente.
++ Operación denegada
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+FAILED (failures=18)

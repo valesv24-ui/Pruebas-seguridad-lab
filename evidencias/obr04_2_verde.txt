@@ -1,0 +1,44 @@
+# OBR-04 · VERDE: cambio minimo en src/lab.py (4 constantes ERROR_*) y regresion completa
+# Comando: python -m unittest discover -s tests -v
+# Python: Python 3.12.3
+
+test_API_SEC03_peticion_sin_token_o_con_esquema_incorrecto (test_api.PruebasApi.test_API_SEC03_peticion_sin_token_o_con_esquema_incorrecto) ... ok
+test_API_SEC06_bitacora_sin_tokens_tras_varias_peticiones (test_api.PruebasApi.test_API_SEC06_bitacora_sin_tokens_tras_varias_peticiones) ... ok
+test_API_SEC07_cuerpo_demasiado_grande (test_api.PruebasApi.test_API_SEC07_cuerpo_demasiado_grande) ... ok
+test_API_SEC07_cuerpo_en_el_limite_de_1024_bytes_se_acepta (test_api.PruebasApi.test_API_SEC07_cuerpo_en_el_limite_de_1024_bytes_se_acepta) ... ok
+test_API_SEC07_entrada_malformada_responde_400 (test_api.PruebasApi.test_API_SEC07_entrada_malformada_responde_400) ... ok
+test_API_SEC07_rutas_ambiguas_no_se_resuelven (test_api.PruebasApi.test_API_SEC07_rutas_ambiguas_no_se_resuelven) ... ok
+test_API_TC01_lectura_legitima_por_http (test_api.PruebasApi.test_API_TC01_lectura_legitima_por_http) ... ok
+test_API_TC04_lectura_horizontal_denegada_sin_filtrar (test_api.PruebasApi.test_API_TC04_lectura_horizontal_denegada_sin_filtrar) ... ok
+test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto (test_api.PruebasApi.test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto) ... ok
+test_API_TC08_revocar_por_endpoint_invalida_la_sesion (test_api.PruebasApi.test_API_TC08_revocar_por_endpoint_invalida_la_sesion) ... ok
+test_API_TC11_nota_fuera_de_rango_por_http (test_api.PruebasApi.test_API_TC11_nota_fuera_de_rango_por_http) ... ok
+test_API_TC12_valores_especiales_en_json (test_api.PruebasApi.test_API_TC12_valores_especiales_en_json) ... ok
+test_TC04_original_estudiante_no_consulta_expediente_ajeno (test_laboratorio.SeguridadExpedientes.test_TC04_original_estudiante_no_consulta_expediente_ajeno) ... ok
+test_TC08_original_sesion_revocada_no_permite_lecturas (test_laboratorio.SeguridadExpedientes.test_TC08_original_sesion_revocada_no_permite_lecturas) ... ok
+test_docente_actualiza_nota_en_su_sede (test_laboratorio.SeguridadExpedientes.test_docente_actualiza_nota_en_su_sede) ... ok
+test_estudiante_consulta_expediente_propio (test_laboratorio.SeguridadExpedientes.test_estudiante_consulta_expediente_propio) ... ok
+test_SEC06_revocacion_queda_auditada (test_unidad.CasosAuditoriaComplementarios.test_SEC06_revocacion_queda_auditada) ... ok
+test_SEC06_sesion_invalida_se_audita_sin_token (test_unidad.CasosAuditoriaComplementarios.test_SEC06_sesion_invalida_se_audita_sin_token) ... ok
+test_TC10_limites_validos_0_y_100_se_aceptan (test_unidad.CasosFrontera.test_TC10_limites_validos_0_y_100_se_aceptan) ... ok
+test_TC11_valores_justo_fuera_del_rango_se_rechazan (test_unidad.CasosFrontera.test_TC11_valores_justo_fuera_del_rango_se_rechazan) ... ok
+test_TC12_valores_especiales_de_tipo_se_rechazan (test_unidad.CasosFrontera.test_TC12_valores_especiales_de_tipo_se_rechazan) ... ok
+test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400 (test_unidad.CasosNegativos.test_OBS07_otra_sede_con_nota_invalida_responde_403_no_400)
+Precedencia SEC-02: la autorización se evalúa antes de validar la nota (otra sede + nota inválida -> 403). ... ok
+test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra (test_unidad.CasosNegativos.test_TC04_estudiante_no_lee_expediente_ajeno_ni_se_filtra) ... ok
+test_TC05_docente_no_lee_expediente_de_otra_sede (test_unidad.CasosNegativos.test_TC05_docente_no_lee_expediente_de_otra_sede) ... ok
+test_TC06_docente_no_modifica_nota_de_otra_sede (test_unidad.CasosNegativos.test_TC06_docente_no_modifica_nota_de_otra_sede) ... ok
+test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas (test_unidad.CasosNegativos.test_TC07_roles_sin_permiso_de_cambio_no_modifican_notas) ... ok
+test_TC08_sesion_revocada_no_permite_leer (test_unidad.CasosNegativos.test_TC08_sesion_revocada_no_permite_leer) ... ok
+test_TC09_sesion_expirada_no_lee_ni_modifica (test_unidad.CasosNegativos.test_TC09_sesion_expirada_no_lee_ni_modifica) ... ok
+test_TC01_estudiante_lee_su_propio_expediente (test_unidad.CasosPositivos.test_TC01_estudiante_lee_su_propio_expediente) ... ok
+test_TC02_docente_actualiza_nota_de_su_sede_y_audita (test_unidad.CasosPositivos.test_TC02_docente_actualiza_nota_de_su_sede_y_audita) ... ok
+test_TC03_administrador_lee_expedientes_de_ambas_sedes (test_unidad.CasosPositivos.test_TC03_administrador_lee_expedientes_de_ambas_sedes) ... ok
+test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente (test_unidad.MensajesUsables.test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente) ... ok
+test_E2_nota_invalida_indica_el_rango_permitido (test_unidad.MensajesUsables.test_E2_nota_invalida_indica_el_rango_permitido) ... ok
+test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir (test_unidad.MensajesUsables.test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir) ... ok
+
+----------------------------------------------------------------------
+Ran 34 tests in 6.036s
+
+OK

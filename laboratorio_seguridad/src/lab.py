@@ -66,10 +66,11 @@ def autenticar(estado, token):
     return USUARIOS[sesion["usuario"]]
 
 
-ERROR_NO_AUTENTICADO = {"error": "No autenticado"}
+# Textos fijos por código (SEC-05). Dicen qué hacer sin revelar datos protegidos (Fase E.2, OBR-04).
+ERROR_NO_AUTENTICADO = {"error": "Sesión inválida o expirada. Inicie sesión nuevamente."}  # 401: único para los 4 casos
 ERROR_NO_EXISTE = {"error": "No existe"}
-ERROR_DENEGADO = {"error": "Operación denegada"}
-ERROR_NOTA_INVALIDA = {"error": "Nota inválida"}
+ERROR_DENEGADO = {"error": "No tiene permiso para realizar esta operación sobre el expediente."}  # 403
+ERROR_NOTA_INVALIDA = {"error": f"Nota inválida: debe ser un número entre {NOTA_MINIMA} y {NOTA_MAXIMA}."}  # 400
 
 
 def _nota_valida(nota):

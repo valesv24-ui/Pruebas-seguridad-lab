@@ -48,7 +48,7 @@ La implementación cumple los requisitos SEC-01 a SEC-07 y las pruebas son váli
 
 | Observación | Estado |
 | --- | --- |
-| OBR-01 a OBR-06 | Abierta (a la espera de respuesta de la Persona 2) |
+| OBR-01 a OBR-06 | Cerrada (ver sección 7) |
 | OBR-07 | Cerrada (informativa, sin acción) |
 
 ## 6. Firmas
@@ -56,4 +56,20 @@ La implementación cumple los requisitos SEC-01 a SEC-07 y las pruebas son váli
 | Rol | Nombre | Fecha |
 | --- | --- | --- |
 | Inspectora | Valery Salas Vargas | 30/10/2026 |
-| Autor | Maykel Meoño González | |
+| Autor | Maykel Meoño González | 30/10/2026 |
+
+
+## 7. Respuesta del autor y acciones tomadas
+
+Responde: Maykel Meoño González (Persona 2, autor de las pruebas, del README y de la implementación). Fecha: 30/10/2026.
+
+| ID | Decisión | Acción tomada | Archivos modificados | Estado |
+| --- | --- | --- | --- | --- |
+| OBR-01 | **Aceptada.** | Se agregó el auxiliar `ultimo_evento()` en `BaseUnidad` y en `PruebasApi`: primero comprueba que la bitácora tenga eventos (`assertTrue(auditoria, "SEC-06: la operación no quedó registrada en la bitácora")`) y luego devuelve el último. Se usó en todos los lugares con `["auditoria"][-1]`: eran **9** (8 en `test_unidad.py` y 1 en `test_api.py`), no 7. **Verificado** contra el código base (`75b3565`): el ERROR (`IndexError`) pasó a FAIL con ese mensaje; ahora hay 0 errores y 47 fallos (en 24 pruebas, contando subpruebas) que apuntan al control defectuoso. | `tests/test_unidad.py`, `tests/test_api.py`, `evidencias/obr_01_03_suite_sobre_codigo_base.txt` | Cerrada |
+| OBR-02 | **Aceptada.** | `test_api.py` define `ServidorSilencioso(ServidorLaboratorio)` con `log_message` vacío y las pruebas levantan esa subclase. `servidor.py` no cambia: el registro `[LAB]` se conserva para el uso manual. La ejecución ya no muestra líneas `[LAB]` (0 apariciones en `evidencias/ejecucion_final_1.txt`). | `tests/test_api.py` | Cerrada |
+| OBR-03 | **Aceptada.** | Se renombraron por su conducta y por el caso que duplican: `test_TC04_original_estudiante_no_consulta_expediente_ajeno` y `test_TC08_original_sesion_revocada_no_permite_lecturas`. No se tocaron sus aserciones. El README explica por qué se conservan (suite original del profesor, comprobación independiente de TC-04 y TC-08). Los archivos de `evidencias/` anteriores al cambio conservan los nombres viejos porque son registros históricos. | `tests/test_laboratorio.py`, `laboratorio_seguridad/README.md` | Cerrada |
+| OBR-04 | **Aceptada.** | Ciclo rojo–verde. **Rojo:** se escribieron 3 pruebas (`MensajesUsables`, 6 comprobaciones contando subpruebas) y se actualizó la aserción de TC-13 con los textos de la Fase E.2; fallaron por el texto antiguo (`evidencias/obr04_1_rojo.txt`). **Verde:** se cambiaron las 4 constantes `ERROR_*` de `src/lab.py`: 401 `Sesión inválida o expirada. Inicie sesión nuevamente.` (único para los 4 casos), 403 `No tiene permiso para realizar esta operación sobre el expediente.`, 400 `Nota inválida: debe ser un número entre 0 y 100.`; el 404 `No existe` se mantiene. Suite completa: 34 pruebas OK (`evidencias/obr04_2_verde.txt`). Se actualizaron los textos fijos de SEC-05 en la Fase A, la sección E.2, la matriz (3 filas complementarias) y el README. Las pruebas comprueban que los textos no contienen nota, estudiante, sede ni id. | `src/lab.py`, `tests/test_unidad.py`, `docs/01`, `docs/06`, `matriz_trazabilidad.csv`, `README.md`, `evidencias/obr04_*.txt`, `evidencias/manuales_mensajes_nuevos.txt` | Cerrada |
+| OBR-05 | **Aceptada.** | El README indica ahora "Python 3.12 en Linux y Windows, 3.13 y 3.14 en Windows". Se actualizó también el conteo de pruebas (34) y el estado rojo esperado. | `README.md` | Cerrada |
+| OBR-06 | **Aceptada y verificada.** | Las capturas de MP-04 y MP-05 (`evidencias/Prueba 3 ... (MP-04).png` y `Prueba 4 ... (MP-05).png`) ya usaban en Windows PowerShell la forma con tubería y `--data-binary "@-"`: la nota 150 devuelve 400 `Nota inválida` (por el rango) y `{roto` devuelve 400 `JSON inválido` (por el formato), es decir, causas distintas. El README usa esa forma para PowerShell e indica la forma con `--data '...'` para Git Bash o Linux. **No se volvió a ejecutar** el comando original con `\"` en PowerShell 5.1, así que no se afirma que fallara: se reemplazó por precaución. Además, el script `pruebas_manuales.sh` falla con finales de línea CRLF (`set: -^M: invalid option`) al descomprimir el ZIP en Windows; se agregó `.gitattributes` con `*.sh text eol=lf`. | `README.md`, `.gitattributes` | Cerrada |
+
+**Verificación final.** Suite completa en estado limpio, dos veces: 34 pruebas OK en 6,03 s y 5,53 s (`evidencias/ejecucion_final_1.txt` y `ejecucion_final_2.txt`, Python 3.12.3, Linux). Pruebas manuales MP-01 a MP-08 contra el servidor corregido: `evidencias/manuales_mensajes_nuevos.txt`.

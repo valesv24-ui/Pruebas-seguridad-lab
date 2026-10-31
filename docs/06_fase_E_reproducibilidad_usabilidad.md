@@ -31,7 +31,7 @@ La persona que ejecutó la prueba **no escribió el README**: lo redactó la Per
 
 **Compromiso entre claridad y seguridad:** para alguien que nunca envió token, "Sesión inválida o expirada" es menos preciso que "Se requiere autenticación". Aun así se recomienda un mensaje único: distinguir los casos daría pistas sobre el estado de un token, y el costo de usabilidad es bajo porque la acción correcta es la misma en todos (iniciar sesión).
 
-**Acción:** según el reparto, la Persona 2 ajusta los mensajes (observación OBR-04 del acta). Si se cambian, hay que actualizar los textos fijos de SEC-05 en la Fase A.
+**Acción realizada (OBR-04):** la Persona 2 adoptó los textos propuestos en la columna "Propuesta" y, además, hizo que el 400 de nota indique el rango: `Nota inválida: debe ser un número entre 0 y 100.` Se hizo con ciclo rojo–verde (`evidencias/obr04_1_rojo.txt` y `obr04_2_verde.txt`) y se actualizaron los textos fijos de SEC-05 en la Fase A (`docs/01`). Se mantiene un único 401 para los cuatro casos de sesión inválida, de modo que no se revela el estado del token. El 404 conserva `No existe`: no hay acción útil que sugerir y el texto no revela datos. Comprobado también por HTTP real: `evidencias/manuales_mensajes_nuevos.txt` (MP-02 a MP-08).
 
 ## E.3 Ajuste de nombres y oráculos de las pruebas (mínimo 2)
 
@@ -43,5 +43,8 @@ Realizado por la Persona 2 en el commit `e5d4c0c`:
 | `test_API_SEC07_cuerpo_malformado_o_cabecera_invalida` | `test_API_SEC07_entrada_malformada_responde_400` | El nombre dice qué resultado se espera (400), no solo qué se envía. |
 | `test_SEC06_intentos_con_sesion_invalida_quedan_auditados_sin_token` | `test_SEC06_sesion_invalida_se_audita_sin_token` | Más corto y directo. |
 | `assertNotIn("lab-", str(auditoria))` | `assert_bitacora_sin_tokens()`, que recorre los tokens reales de `estado["sesiones"]` | El oráculo deja de depender del formato del token (respuesta a OBS-02 de la inspección de la Persona 2). |
+| Llamadas repetidas a `self.estado["auditoria"][-1]` en 9 lugares (8 en `test_unidad.py`, 1 en `test_api.py`) | Auxiliar `ultimo_evento()`, que primero comprueba que la bitácora no esté vacía | Si el control falla y no hay evento, la prueba da FAIL con la causa ("SEC-06: la operación no quedó registrada") y no `IndexError` (OBR-01). |
+| `ServidorLaboratorio` con salida `[LAB] ...` en las pruebas de integración | Subclase `ServidorSilencioso` en `test_api.py` | El reporte de `unittest` queda limpio y es más fácil ubicar un fallo (OBR-02). |
+| `test_rojo_estudiante_no_consulta_expediente_ajeno` y `test_rojo_sesion_revocada_no_permita_lecturas` | `test_TC04_original_estudiante_no_consulta_expediente_ajeno` y `test_TC08_original_sesion_revocada_no_permite_lecturas` | El nombre describe la conducta y el caso que duplican, no una fase del TDD (OBR-03). |
 
-Pendiente recomendado (OBR-01 y OBR-03): el auxiliar `ultimo_evento()` y renombrar las dos pruebas `test_rojo_...` de la suite original.
+Las tres últimas filas responden a OBR-01, OBR-02 y OBR-03 de la `docs/05`; ya no queda ningún ajuste pendiente de esta fase. Las observaciones OBR-05 y OBR-06 se resolvieron en el README.

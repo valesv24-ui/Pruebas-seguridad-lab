@@ -17,6 +17,12 @@ class BaseUnidad(unittest.TestCase):
     def nota_guardada(self, expediente_id):
         return self.estado["expedientes"][expediente_id]["nota"]
 
+    def ultimo_evento(self):
+        """Último evento de la bitácora. Si no hay ninguno, la prueba FALLA con una causa clara
+        (y no con IndexError), de modo que un control roto se diagnostique como fallo y no como error."""
+        self.assertTrue(self.estado["auditoria"], "SEC-06: la operación no quedó registrada en la bitácora")
+        return self.estado["auditoria"][-1]
+
     def assert_solo_error(self, datos):
         """SEC-05: una respuesta de error contiene únicamente la clave 'error'."""
         self.assertEqual({"error"}, set(datos))
@@ -42,7 +48,7 @@ class CasosPositivos(BaseUnidad):
         self.assertEqual(85, self.nota_guardada("101"))
         self.assertEqual(
             {"accion": "actualizacion", "usuario": "maria", "id": "101", "resultado": "permitido"},
-            self.estado["auditoria"][-1],
+            self.ultimo_evento(),
         )
         self.assert_bitacora_sin_tokens()
 
@@ -61,7 +67,7 @@ class CasosNegativos(BaseUnidad):
         self.assert_solo_error(datos)
         self.assertEqual(
             {"accion": "lectura", "usuario": "ana", "id": "202", "resultado": "denegado"},
-            self.estado["auditoria"][-1],
+            self.ultimo_evento(),
         )
         self.assert_bitacora_sin_tokens()
 
@@ -87,7 +93,7 @@ class CasosNegativos(BaseUnidad):
                 self.assertEqual(original, self.nota_guardada(expediente_id))
                 self.assertEqual(
                     {"accion": "actualizacion", "usuario": usuario, "id": expediente_id, "resultado": "denegado"},
-                    self.estado["auditoria"][-1],
+                    self.ultimo_evento(),
                 )
                 self.assert_bitacora_sin_tokens(token)
 
@@ -104,11 +110,11 @@ class CasosNegativos(BaseUnidad):
                     codigo, datos = actualizar_nota(self.estado, token, expediente_id, nota_invalida)
                     self.assertEqual(403, codigo)  # Si fuera 400, se validaría antes de autorizar.
                     self.assert_solo_error(datos)
-                    self.assertEqual("Operación denegada", datos["error"])
+                    self.assertEqual("No tiene permiso para realizar esta operación sobre el expediente.", datos["error"])
                     self.assertEqual(original, self.nota_guardada(expediente_id))
                     self.assertEqual(
                         {"accion": "actualizacion", "usuario": usuario, "id": expediente_id, "resultado": "denegado"},
-                        self.estado["auditoria"][-1],
+                        self.ultimo_evento(),
                     )
                     self.assert_bitacora_sin_tokens(token)
 
@@ -182,7 +188,7 @@ class CasosAuditoriaComplementarios(BaseUnidad):
         revocar_sesion(self.estado, "lab-ana")
         self.assertEqual(
             {"accion": "revocacion", "usuario": "ana", "id": None, "resultado": "permitido"},
-            self.estado["auditoria"][-1],
+            self.ultimo_evento(),
         )
         self.assert_bitacora_sin_tokens()
 
@@ -190,19 +196,50 @@ class CasosAuditoriaComplementarios(BaseUnidad):
         leer_expediente(self.estado, "lab-vencida", "101")
         self.assertEqual(
             {"accion": "lectura", "usuario": None, "id": "101", "resultado": "denegado"},
-            self.estado["auditoria"][-1],
+            self.ultimo_evento(),
         )
         actualizar_nota(self.estado, "lab-inventado", "101", 50)
         self.assertEqual(
             {"accion": "actualizacion", "usuario": None, "id": "101", "resultado": "denegado"},
-            self.estado["auditoria"][-1],
+            self.ultimo_evento(),
         )
         revocar_sesion(self.estado, "lab-ana-falso")
         self.assertEqual(
             {"accion": "revocacion", "usuario": None, "id": None, "resultado": "denegado"},
-            self.estado["auditoria"][-1],
+            self.ultimo_evento(),
         )
         self.assert_bitacora_sin_tokens("lab-vencida", "lab-inventado", "lab-ana-falso")
+
+
+class MensajesUsables(BaseUnidad):
+    """OBR-04 / Fase E.2: mensajes claros para el usuario legítimo, sin revelar datos protegidos (SEC-05)."""
+
+    MENSAJE_401 = "Sesión inválida o expirada. Inicie sesión nuevamente."
+    MENSAJE_403 = "No tiene permiso para realizar esta operación sobre el expediente."
+    MENSAJE_400_NOTA = "Nota inválida: debe ser un número entre 0 y 100."
+
+    def test_E2_sesion_invalida_da_un_unico_mensaje_con_la_accion_a_seguir(self):
+        revocar_sesion(self.estado, "lab-ana")
+        sesiones = {"sin token": "", "inventada": "lab-inventado", "expirada": "lab-vencida", "revocada": "lab-ana"}
+        for nombre, token in sesiones.items():
+            with self.subTest(sesion=nombre):
+                codigo, datos = leer_expediente(self.estado, token, "101")
+                self.assertEqual(401, codigo)
+                # Mismo texto en los cuatro casos: no revela si el token existió, se revocó o expiró.
+                self.assertEqual({"error": self.MENSAJE_401}, datos)
+
+    def test_E2_acceso_denegado_es_claro_y_no_revela_datos_del_expediente(self):
+        codigo, datos = leer_expediente(self.estado, "lab-ana", "202")  # expediente de Luis (nota 91, Pacífico)
+        self.assertEqual(403, codigo)
+        self.assertEqual({"error": self.MENSAJE_403}, datos)
+        for dato_protegido in ("91", "luis", "Pacifico", "202"):
+            self.assertNotIn(dato_protegido, str(datos))
+
+    def test_E2_nota_invalida_indica_el_rango_permitido(self):
+        codigo, datos = actualizar_nota(self.estado, "lab-maria", "101", 150)
+        self.assertEqual(400, codigo)
+        self.assertEqual({"error": self.MENSAJE_400_NOTA}, datos)
+        self.assertEqual(82, self.nota_guardada("101"))
 
 
 if __name__ == "__main__":

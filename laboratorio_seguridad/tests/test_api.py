@@ -15,10 +15,18 @@ from src.lab import estado_inicial
 TIEMPO_MAXIMO = 3  # segundos; un servidor bloqueado debe detectarse, no colgar la suite.
 
 
+class ServidorSilencioso(ServidorLaboratorio):
+    """Mismo servidor, sin las líneas `[LAB] ...` en consola, para que el reporte de unittest sea legible.
+    Solo cambia el registro de consola; la lógica y el estado son los de ServidorLaboratorio."""
+
+    def log_message(self, fmt, *args):
+        pass
+
+
 class PruebasApi(unittest.TestCase):
     def setUp(self):
         ServidorLaboratorio.estado = estado_inicial()
-        self.servidor = ThreadingHTTPServer(("127.0.0.1", 0), ServidorLaboratorio)
+        self.servidor = ThreadingHTTPServer(("127.0.0.1", 0), ServidorSilencioso)
         self.puerto = self.servidor.server_address[1]
         hilo = threading.Thread(target=self.servidor.serve_forever, daemon=True)
         hilo.start()
@@ -63,6 +71,11 @@ class PruebasApi(unittest.TestCase):
         finally:
             conexion.close()
 
+    def ultimo_evento(self):
+        """Último evento de la bitácora; si no hay ninguno, FALLA con causa clara (no IndexError)."""
+        self.assertTrue(self.estado["auditoria"], "SEC-06: la operación no quedó registrada en la bitácora")
+        return self.estado["auditoria"][-1]
+
     def assert_solo_error(self, datos):
         self.assertEqual({"error"}, set(datos))
 
@@ -85,7 +98,7 @@ class PruebasApi(unittest.TestCase):
         self.assertEqual(403, codigo)
         self.assert_solo_error(datos)
         self.assertEqual("no-store", respuesta.getheader("Cache-Control"))
-        self.assertEqual("denegado", self.estado["auditoria"][-1]["resultado"])
+        self.assertEqual("denegado", self.ultimo_evento()["resultado"])
         self.assert_bitacora_sin_tokens()
 
     def test_API_TC06_cambio_entre_sedes_denegado_y_estado_intacto(self):
