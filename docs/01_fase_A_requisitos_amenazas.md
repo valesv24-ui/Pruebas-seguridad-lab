@@ -59,18 +59,28 @@ Prioridad = Impacto (1–3) × Probabilidad (1–3). 9 = Crítica, 6 = Alta, 3�
 | R-06 | Administrador o estudiante | Intenta cambiar notas (escalamiento vertical) | A-02 | Cambio de nota por un rol no autorizado | 3 | 1 | **Media (3)** | El control de rol ya existe en la base; se prueba para evitar una regresión. |
 | R-07 | Cualquier cliente, incluso sin autenticar | Envía `Content-Length: -1` y deja el hilo esperando datos | A-06 | Denegación de servicio local | 2 | 2 | **Media (4)** | `rfile.read(-1)` espera hasta que el cliente cierre la conexión. |
 | R-08 | Atacante que prueba accesos | Repite intentos denegados que no quedan registrados | A-04 | No se pueden detectar ni investigar abusos (repudio) | 2 | 2 | **Media (4)** | La base solo registra las operaciones exitosas. |
+| R-09 | Usuario autenticado (cualquier rol) | Recorre IDs secuenciales y distingue `404` (no existe) de `403` (existe pero es ajeno) | A-01 (existencia del expediente) | Enumeración de qué expedientes existen, sin acceso a su contenido | 1 | 2 | **Baja (2)** | Consecuencia del orden autenticar → existir → autorizar (A.3). Se agregó por la observación OBS-01 de la inspección. |
 
 ## A.5 Requisitos de seguridad verificables
 
 | ID | Categoría | Requisito (observable) | Amenazas |
 | --- | --- | --- | --- |
-| **SEC-01** | Autorización | Una lectura solo se permite si (a) el usuario es estudiante y dueño del expediente, (b) es docente de la misma sede o (c) es administrador. En cualquier otro caso el servicio responde **403**, no incluye datos del expediente y no modifica ningún registro. | R-01 |
-| **SEC-02** | Integridad | Un cambio de nota solo se permite a un docente de la misma sede del expediente. Cualquier otro intento recibe **403** y la nota almacenada queda **idéntica** a la anterior. | R-02, R-06 |
+| **SEC-01** | Autorización | Una lectura solo se permite si (a) el usuario es estudiante y dueño del expediente, (b) es docente de la misma sede o (c) es administrador. En cualquier otro caso el servicio responde **403**, no incluye datos del expediente y no modifica ningún registro. Si el expediente **no existe**, responde **404** antes de evaluar la autorización (precedencia: 401 → 404 → 403 → 400); la enumeración de IDs que esto permite se acepta como riesgo residual (R-09, H-09). | R-01, R-09 |
+| **SEC-02** | Integridad | Un cambio de nota solo se permite a un docente de la misma sede del expediente. Cualquier otro intento recibe **403** y la nota almacenada queda **idéntica** a la anterior. La autorización se evalúa **antes** de validar la nota: un docente de otra sede que envía una nota inválida recibe 403, no 400. | R-02, R-06 |
 | **SEC-03** | Sesiones | Una petición sin token, con un token inexistente, revocado o expirado recibe **401** sin datos protegidos, tanto en lectura como en escritura. Revocar una sesión ya inválida también responde 401. | R-03 |
 | **SEC-04** | Validación | Una nota solo es válida si es un número real **finito** dentro de **[0, 100]**; se excluyen `bool`, `NaN`, `±Infinity`, cadenas y `null`. Una nota inválida recibe **400** y no se persiste. | R-04 |
-| **SEC-05** | Confidencialidad | Toda respuesta de error (400, 401, 403, 404) contiene **solo** la clave `error` con un mensaje genérico: ni nota, ni estudiante, ni sede, ni el motivo exacto de invalidez de la sesión. Las respuestas llevan `Cache-Control: no-store`. | R-01, R-03 |
-| **SEC-06** | Trazabilidad | Cada lectura, cambio y revocación, **permitidos o denegados**, genera un evento con `accion`, `usuario`, `id` y `resultado`. La bitácora **nunca** contiene el token. | R-05, R-08 |
+| **SEC-05** | Confidencialidad | Toda respuesta de error (400, 401, 403, 404, 413) contiene **solo** la clave `error`. El mensaje es **genérico**, es decir: (a) es un texto fijo por tipo de error (401 = "No autenticado", 403 = "Operación denegada", 404 = "No existe" o "Ruta inexistente", 400 = "Nota inválida" o el error de formato, 413 = "Solicitud demasiado grande"); (b) no contiene nota, estudiante, sede ni token; y (c) el 401 es idéntico para token ausente, inexistente, revocado o expirado. Las respuestas llevan `Cache-Control: no-store`. | R-01, R-02, R-03, R-04, R-08 |
+| **SEC-06** | Trazabilidad | Cada lectura, cambio y revocación, **permitidos o denegados** (200, 401 y 403), genera un evento con `accion`, `usuario`, `id` y `resultado`, con los valores de la tabla A.5.1. La bitácora **nunca** contiene un token: ningún token de `estado["sesiones"]` ni ningún token enviado en la petición aparece en ella. | R-05, R-08 |
 | **SEC-07** | Robustez de la API | Un cuerpo con `Content-Length` negativo o no numérico, un JSON malformado o que no sea objeto recibe **400**; un cuerpo mayor a 1024 bytes recibe **413**; una ruta ambigua recibe **404**. Ninguno de estos casos bloquea el servidor ni altera datos. | R-07 |
+
+### A.5.1 Valores permitidos en la bitácora (SEC-06)
+
+| Campo | Valores | Observación |
+| --- | --- | --- |
+| `accion` | `lectura`, `actualizacion`, `revocacion` | Una por operación de la API |
+| `usuario` | id del usuario (`ana`, `maria`, …) o `null` | `null` cuando la sesión no es válida: no se confía en el token |
+| `id` | id del expediente, o `null` en `revocacion` | |
+| `resultado` | `permitido` (200) o `denegado` (401 o 403) | Los 400 y 404 no se registran (riesgo residual documentado en la Fase F) |
 
 ## A.6 Criterios de aceptación (Dado–Cuando–Entonces)
 
@@ -97,7 +107,7 @@ Prioridad = Impacto (1–3) × Probabilidad (1–3). 9 = Crítica, 6 = Alta, 3�
 **CA-05 (SEC-06):**
 *Dado* un estado limpio,
 *cuando* se ejecutan una lectura permitida, una lectura denegada y un cambio permitido,
-*entonces* la bitácora contiene exactamente 3 eventos y ninguno contiene la cadena de un token (`lab-…`).
+*entonces* la bitácora contiene exactamente 3 eventos y ningún token de las sesiones aparece en ella.
 
 ## A.7 Matriz de trazabilidad
 
@@ -105,10 +115,10 @@ La matriz completa está en `../matriz_trazabilidad.csv`, con una fila por par r
 
 | Requisito | Amenazas | Casos | Hallazgos |
 | --- | --- | --- | --- |
-| SEC-01 | R-01 | TC-01, TC-03, TC-04, TC-05 · MP-02 | (se completa en la Fase F) |
-| SEC-02 | R-02, R-06 | TC-02, TC-06, TC-07 · MP-03 | (se completa en la Fase F) |
-| SEC-03 | R-03 | TC-08, TC-09 · MP-06, MP-07, MP-08 | (se completa en la Fase F) |
-| SEC-04 | R-04 | TC-10, TC-11, TC-12 · MP-04 | (se completa en la Fase F) |
-| SEC-05 | R-01, R-03 | TC-04, TC-05, TC-06, TC-08, TC-09, TC-11 | (se completa en la Fase F) |
-| SEC-06 | R-05, R-08 | TC-02, TC-04 · API-SEC06 | (se completa en la Fase F) |
-| SEC-07 | R-07 | API-SEC07 (3 pruebas) · MP-05 | (se completa en la Fase F) |
+| SEC-01 | R-01, R-09 | TC-01, TC-03, TC-04, TC-05 · MP-02 | ver `hallazgos.csv` |
+| SEC-02 | R-02, R-06 | TC-02, TC-06, TC-07 · MP-03 | ver `hallazgos.csv` |
+| SEC-03 | R-03 | TC-08, TC-09 · MP-06, MP-07, MP-08 | ver `hallazgos.csv` |
+| SEC-04 | R-04 | TC-10, TC-11, TC-12 · MP-04 | ver `hallazgos.csv` |
+| SEC-05 | R-01, R-02, R-03, R-04, R-08 | TC-04, TC-05, TC-06, TC-08, TC-09, TC-11 | ver `hallazgos.csv` |
+| SEC-06 | R-05, R-08 | TC-02, TC-04 · API-SEC06 | ver `hallazgos.csv` |
+| SEC-07 | R-07 | API-SEC07 (3 pruebas) · MP-05 | ver `hallazgos.csv` |
